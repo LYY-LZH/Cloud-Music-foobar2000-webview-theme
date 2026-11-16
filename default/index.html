@@ -21,8 +21,9 @@ window.addEventListener('unhandledrejection', function (e) {
 </script>
 <link rel="stylesheet" href="css/variables.css?v=31">
 <link rel="stylesheet" href="css/layout.css?v=35">
-<link rel="stylesheet" href="css/components.css?v=45">
+<link rel="stylesheet" href="css/components.css?v=49">
 <link rel="stylesheet" href="css/utilities.css?v=32">
+<link rel="stylesheet" href="css/light.css?v=8">
 </head>
 <body>
 <!-- 装饰图形 sprite：命运石之门齿轮（iconfont 路径），全站 <use> 引用，避免重复贴路径。
@@ -62,6 +63,54 @@ window.addEventListener('unhandledrejection', function (e) {
         <!-- 低音炮同心圈：独立 symbol，叠加在箱体上做透明度呼吸 -->
         <path d="M512 762.6c-131.7 0-238.9-107.2-238.9-238.9 0-131.7 107.2-238.9 238.9-238.9s238.9 107.2 238.9 238.9S643.7 762.6 512 762.6z m0-472.7c-128.9 0-233.8 104.9-233.8 233.8 0 128.9 104.9 233.8 233.8 233.8s233.8-104.9 233.8-233.8c0-128.9-104.9-233.8-233.8-233.8z m0 424.7c-105.3 0-191-85.6-191-190.9 0-105.3 85.7-191 191-191s190.9 85.7 190.9 191c0 105.2-85.6 190.9-190.9 190.9zM512 337.9c-102.5 0-185.8 83.4-185.8 185.8 0 102.4 83.4 185.8 185.8 185.8 102.5 0 185.8-83.3 185.8-185.8S614.5 337.9 512 337.9z m0 355c-93.3 0-169.2-75.9-169.2-169.1 0-93.3 75.9-169.2 169.2-169.2 93.3 0 169.1 75.9 169.1 169.2 0 93.2-75.9 169.1-169.1 169.1z m0-333.2c-90.5 0-164 73.6-164 164 0 90.4 73.6 164 164 164 90.4 0 164-73.6 164-164 0-90.5-73.6-164-164-164z" fill="currentColor"></path>
       </symbol>
+      <!-- 明亮模式（国风水墨）专用符号：dark 不引用即不渲染；吃 currentColor（light.css 的 .deco color 给出"淡彩墨"） -->
+      <symbol id="sym-ink-mount" viewBox="0 0 900 300">
+        <!-- 手写感的峰群：不用等距折线（模板味），也不用正圆弧（幼稚）——
+             每段轮廓单独写的复合曲线，凹凸交替、峰顶带一点"迟疑"的歪头，
+             峰群断续出没于雾（386–468 之间整段留白），近坡在前、主峰在后。
+             山体一律向下渐隐化入纸面，另以两三笔淡皴提山面的笔触。 -->
+        <defs>
+          <linearGradient id="inkFar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.15"/>
+            <stop offset="0.65" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="inkPeakB" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.34"/>
+            <stop offset="0.55" stop-color="currentColor" stop-opacity="0.08"/>
+            <stop offset="0.85" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="inkPeakA" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.42"/>
+            <stop offset="0.55" stop-color="currentColor" stop-opacity="0.10"/>
+            <stop offset="0.85" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="inkHill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.50"/>
+            <stop offset="0.5" stop-color="currentColor" stop-opacity="0.12"/>
+            <stop offset="0.78" stop-color="currentColor" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- 远岫：平缓连绵，垫在最底 -->
+        <path fill="url(#inkFar)" d="M0,178 C55,172 105,160 158,152 C204,145 240,150 275,143 C310,136 342,127 385,129 C432,131 462,145 512,147 C562,149 604,137 655,139 C715,141 768,155 818,151 C856,148 880,141 900,145 L900,300 L0,300 Z"/>
+        <!-- 右主峰：峰顶在 684,58，起笔与收笔都藏进雾里 -->
+        <path fill="url(#inkPeakB)" d="M468,208 C500,202 530,193 554,179 C576,167 594,152 612,132 C626,116 638,96 652,78 C663,63 673,53 684,58 C695,63 702,78 712,94 C724,112 740,125 758,136 C778,148 800,157 822,163 C846,170 872,174 900,177 L900,300 L468,300 Z"/>
+        <!-- 左峰：较近较浓，峰顶 186,108 略歪头 -->
+        <path fill="url(#inkPeakA)" d="M0,198 C28,193 54,187 78,174 C98,163 114,152 130,140 C142,131 152,122 160,115 C168,108 175,104 182,108 C189,112 195,122 204,133 C216,148 232,160 250,169 C270,178 292,183 316,187 C340,191 364,193 386,195 L386,300 L0,300 Z"/>
+        <!-- 近坡：最浓最低，压在主峰坡脚前 -->
+        <path fill="url(#inkHill)" d="M428,236 C452,231 478,223 500,210 C516,201 528,193 538,185 C546,179 552,177 558,181 C564,185 570,195 580,203 C594,214 612,221 632,225 C654,229 676,231 698,232 L698,300 L428,300 Z"/>
+        <!-- 两三笔淡皴：山面的笔触暗示（手绘的痕迹，多了就假） -->
+        <path fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.16" d="M672,86 C664,104 653,119 638,131"/>
+        <path fill="none" stroke="currentColor" stroke-width="1" opacity="0.12" d="M688,98 C682,114 671,130 656,142"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.13" d="M170,120 C162,132 151,143 138,152"/>
+      </symbol>
+      <symbol id="sym-ink-ripple" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="2" opacity="0.16"/>
+        <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" stroke-width="2.5" opacity="0.24"/>
+        <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" stroke-width="3" opacity="0.34"/>
+        <circle cx="100" cy="100" r="34" fill="none" stroke="currentColor" stroke-width="3.5" opacity="0.46"/>
+        <circle cx="100" cy="100" r="16" fill="none" stroke="currentColor" stroke-width="4" opacity="0.6"/>
+        <circle cx="100" cy="100" r="5" fill="currentColor" opacity="0.7"/>
+      </symbol>
 </svg>
 <div class="app lyrics-hidden" id="app">
 
@@ -83,6 +132,8 @@ window.addEventListener('unhandledrejection', function (e) {
     <div class="deco deco-side" aria-hidden="true">
       <svg class="deco-item d-speaker" viewBox="0 0 1024 1024"><use href="#sym-speaker"/></svg>
       <svg class="deco-item d-woofer" viewBox="0 0 1024 1024"><use href="#sym-woofer"/></svg>
+      <!-- 明亮模式（国风水墨）：涟漪替换音箱，复用 woofer-breathe 的呼吸动画 -->
+      <svg class="deco-ink di-ripple" viewBox="0 0 200 200"><use href="#sym-ink-ripple"/></svg>
     </div>
     <div class="sidebar-search" id="sidebarSearchWrap">
       <svg viewBox="0 0 24 24" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -151,6 +202,8 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="deco-wash"></div>
       <svg class="deco-item d-gear1" viewBox="0 0 1024 1024"><use href="#sym-gear-c"/></svg>
       <svg class="deco-item d-gear2" viewBox="0 0 1024 1024"><use href="#sym-gear-b"/></svg>
+      <!-- 明亮模式（国风水墨）：远山替换齿轮（尖峰剪影三条，见 #sym-ink-mount） -->
+      <svg class="deco-ink di-mount" viewBox="0 0 900 340" preserveAspectRatio="none"><use href="#sym-ink-mount"/></svg>
     </div>
     <div class="main-tabs" id="mainTabs">
       <div class="main-tab active" data-tab="discover">推荐</div>
@@ -167,7 +220,8 @@ window.addEventListener('unhandledrejection', function (e) {
       <div class="tab-content active" id="tabDiscover">
         <div class="discover-wrap">
           <div class="dc-hero">
-          <div class="hero-wave-bg"><img src="static/img/hero-wave.svg?v=2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0.6;pointer-events:none;" /></div>
+          <span class="hero-seal" aria-hidden="true">乐</span>
+<div class="hero-wave-bg"><img src="static/img/hero-wave.svg?v=2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0.6;pointer-events:none;" /></div>
             <div class="dc-hero-date" id="heroDate"></div>
             <div class="dc-hero-title" id="heroTitle">每日推荐</div>
             <div class="dc-hero-sub" id="heroSub">根据你的媒体库，为你随机挑选 30 首歌曲</div>
@@ -901,11 +955,11 @@ window.addEventListener('unhandledrejection', function (e) {
 -->
 <script src="sdk/bridge.global.js?v=2000"></script>
 <!-- CloudMusic Theme v3.1.0 -->
-<script src="js/core.js?v=323"></script>
+<script src="js/core.js?v=325"></script>
 <script src="js/lyric-core.js?v=305"></script>
 <script src="js/playback-model.js?v=17"></script>
 <script src="js/ui.js?v=316"></script>
-<script src="js/ui-lyrics.js?v=321"></script>
+<script src="js/ui-lyrics.js?v=322"></script>
 <script src="js/ui-playlist.js?v=323"></script>
 <script src="js/ui-discover.js?v=305"></script>
 <script src="js/ui-library.js?v=321"></script>
@@ -926,7 +980,7 @@ window.addEventListener('unhandledrejection', function (e) {
 <script src="js/lyrics-resolver.js?v=308"></script>
 <script src="js/artwork-resolver.js?v=305"></script>
 <script src="js/tray.js?v=6"></script>
-<script src="js/ui-settings.js?v=12"></script>
-<script src="js/app.js?v=321"></script>
+<script src="js/ui-settings.js?v=15"></script>
+<script src="js/app.js?v=322"></script>
 </body>
 </html>

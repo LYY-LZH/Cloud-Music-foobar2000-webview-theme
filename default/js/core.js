@@ -598,7 +598,7 @@
    * ============================================ */
   var SETTINGS_KEY = 'cloudmusic-settings-v2';
   // 权威副本只在主窗口（小窗不写 localStorage），小窗经 window:message 回报。
-  CM.settings = { lyricsVisible: true, visualizer: true, tab: 'discover', volume: null, tilt3d: false, lyricModes: {}, lyricPicks: {}, lyricSources: {}, onlineNavOpen: false, spectrumMode: 'bars', popupMode: 'mini', popupGeom: null, rememberGuid: '', tray: false, lastPlaylist: '', contextGuid: '', historyMax: 20, historyOpen: false, material: '', hotkeys: null };
+  CM.settings = { lyricsVisible: true, visualizer: true, tab: 'discover', volume: null, tilt3d: false, lyricModes: {}, lyricPicks: {}, lyricSources: {}, onlineNavOpen: false, spectrumMode: 'bars', popupMode: 'mini', popupGeom: null, rememberGuid: '', tray: false, lastPlaylist: '', contextGuid: '', historyMax: 20, historyOpen: false, material: '', lightMode: false, hotkeys: null };
   CM.loadSettings = function() {
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
@@ -619,6 +619,11 @@
     }
     // material 只认三档（'' = 关 / mica / acrylic）；hotkeys 被改坏会在热键恢复时抛 TypeError
     if (CM.settings.material !== 'mica' && CM.settings.material !== 'acrylic') CM.settings.material = '';
+    // 明亮模式只有两态（布尔），老配置里的脏值一律按关处理；
+    // body.light 是纯 CSS 开关、不依赖宿主 —— 设置读出来就立刻应用（早于首屏渲染，
+    // 也早于 applyMaterial 那类要等能力表的通知面板开关）
+    CM.settings.lightMode = !!CM.settings.lightMode;
+    document.body.classList.toggle('light', CM.settings.lightMode);
     if (!CM.settings.hotkeys || typeof CM.settings.hotkeys !== 'object' || Array.isArray(CM.settings.hotkeys)) {
       CM.settings.hotkeys = null;   // null = 未配置过；ui-settings 的热键管理器会懒初始化
     }
@@ -1017,6 +1022,21 @@
   var _colorCtx = _colorCanvas.getContext('2d', { willReadFrequently: true });
   var _colorSize = 48;
   CM._accentHue = 0;              // --accent-h 的初始值（variables.css 里是 0）
+  // 亮度两轴也留一份：明亮模式切换时要向小窗重发主题（publishTheme 需要完整的 h/s/l）
+  CM._accentS = 81;
+  CM._accentL = 59;
+
+  /* 明亮模式切换（设置页「主题颜色」）：body.light 是纯 CSS 开关
+     （variables.css 的浅色令牌 + components.css 的组件覆盖），这里只负责
+     切类名、让已开启的窗口材质换一次深浅（宿主侧参数），并把 light 标记
+     随主题发给小窗（popup.js 收到即同步翻色） */
+  CM.applyLightMode = function(on) {
+    document.body.classList.toggle('light', !!on);
+    // 材质本体在宿主侧（setMica/setAcrylic 的 darkMode），切主题要重发一次；
+    // quiet：失败不再弹一遍 toast（开材质时的提示已经出过了）
+    if (CM._materialApplied && CM.applyMaterial) CM.applyMaterial(CM._materialApplied, true);
+    if (CM.publishTheme) CM.publishTheme(CM._accentHue || 0, CM._accentS, CM._accentL);
+  };
 
   CM.extractColorFromImage = function(url) {
     if (!url) { CM.resetAccent(); return; }
@@ -1048,6 +1068,8 @@
         // 同步给 JS 侧一份：沉浸页画布每帧都要色相，read 一次 getComputedStyle()
         // 会强制样式重算 —— 缓存在这里，改色时更新（见 ui-nowplaying 的 specHue）
         CM._accentHue = h;
+        CM._accentS = s;
+        CM._accentL = l;
         // 小窗（桌面歌词 / 迷你播放器）用同一套配色：把取色结果发到跨窗口状态
         if (CM.publishTheme) CM.publishTheme(h, s, l);
       } catch (e) { /* 跨域或解码失败时保持默认色 */ }
@@ -1063,6 +1085,8 @@
     root.setProperty('--accent-s', '81%');
     root.setProperty('--accent-l', '59%');
     CM._accentHue = 0;
+    CM._accentS = 81;
+    CM._accentL = 59;
     if (CM.publishTheme) CM.publishTheme(0, 81, 59);
   };
 

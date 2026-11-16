@@ -6,6 +6,7 @@
 <!-- 直接吃主主题的设计令牌（--accent*、--bg-*、--text-*、--r-*、--ease…），
      再由 popup.js 注入主窗口的封面取色（cm:theme）。 -->
 <link rel="stylesheet" href="css/variables.css?v=34">
+<link rel="stylesheet" href="css/light.css?v=8">
 <style>
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;background:var(--bg-1);color:var(--text);
@@ -142,6 +143,8 @@
   .ico-pause{display:none}
   .playing .ico-play{display:none}
   .playing .ico-pause{display:block}
+  /* 明亮模式（body.light）：令牌与遮罩覆写在 css/light.css（与深色完全分离），
+     主窗口经 cm:theme.light 同步类名 */
 </style>
 </head>
 <body>
@@ -223,6 +226,6 @@
 </div>
 
 <script src="sdk/bridge.global.js?v=2000"></script>
-<script src="js/popup.js?v=16"></script>
+<script src="js/popup.js?v=17"></script>
 </body>
 </html>

@@ -82,6 +82,8 @@
         [['bars', '频谱条'], ['field', '声场'], ['waterfall', '瀑布图'], ['oscillo', '示波器'], ['vector', '矢量示波器']], 'setSpectrum') +
       rowSeg('窗口材质', 'Win11 的窗口背景材质（Win10 自动回退纯色）；开启后主窗口背景半透明，小窗暂不参与', 'material',
         [['', '关'], ['mica', 'Mica'], ['acrylic', '亚克力']], 'setMaterial') +
+      rowSeg('主题颜色', '明亮模式：国风水墨（宣纸 / 墨 / 朱砂）；沉浸页保持深色舞台，小窗跟随主窗口', 'theme',
+        [['', '深色'], ['light', '明亮']], 'setTheme') +
       '</div>' +
 
       '<div class="set-group"><div class="set-group-title">歌词</div>' +
@@ -222,6 +224,8 @@
     }
     // 窗口材质
     segActive('setMaterial', CM.settings.material || '');
+    // 主题颜色（明亮模式）
+    segActive('setTheme', CM.settings.lightMode ? 'light' : '');
     // 托盘（旧宿主禁用并说明，而不是让用户点了没反应）
     var trayBtn = CM.$('setTray'), trayOk = !!(CM.tray && CM.tray.supported());
     if (trayBtn) {
@@ -305,6 +309,12 @@
           CM.settings.material = t.dataset.v || '';
           CM.saveSettings();
           CM.applyMaterial(CM.settings.material);
+          CM.syncSettingsState();
+          break;
+        case 'theme':
+          CM.settings.lightMode = (t.dataset.v === 'light');
+          CM.saveSettings();
+          CM.applyLightMode(CM.settings.lightMode);
           CM.syncSettingsState();
           break;
         case 'dsppreset': {
@@ -532,7 +542,7 @@
    * 它们设置的背景"）+ 恢复不透明。小窗不参与：popup 的透明在胶囊窗尝试时已实测
    * 不可用，不再碰。CSS 侧由 body.material-on 把 --bg-0/1/2 换成半透明值。
    * ============================================ */
-  CM.applyMaterial = function(mode) {
+  CM.applyMaterial = function(mode, quiet) {
     mode = (mode === 'mica' || mode === 'acrylic') ? mode : '';
     CM._materialApplied = mode;
     function paint() {
@@ -540,7 +550,7 @@
       document.body.classList.toggle('material-acrylic', mode === 'acrylic');
     }
     if (!(CM.caps && CM.caps.has('window.setMica'))) {
-      if (mode) CM.showToast('宿主不支持窗口材质', '需要较新的 foo_ui_webview2（Win11）', 'error');
+      if (mode && !quiet) CM.showToast('宿主不支持窗口材质', '需要较新的 foo_ui_webview2（Win11）', 'error');
       paint();
       return Promise.resolve(false);
     }
@@ -551,25 +561,27 @@
         CM.api('window.setBackgroundTransparency', { transparent: false })
       ]).then(paint);
     }
+    // 材质深浅跟随主题（明亮模式发 darkMode:false）——宿主接不接受是它的事，
+    // 页面侧的可读性由 components.css 的 body.light.material-on 纱底层兜底
     var apply = mode === 'acrylic'
-      ? CM.api('window.setAcrylic', { enabled: true, darkMode: true })
-      : CM.api('window.setMica', { enabled: true, variant: 'mica', darkMode: true });
+      ? CM.api('window.setAcrylic', { enabled: true, darkMode: !CM.settings.lightMode })
+      : CM.api('window.setMica', { enabled: true, variant: 'mica', darkMode: !CM.settings.lightMode });
     return apply.then(function(r) {
       if (!r || r.success === false || r.enabled === false) {
-        CM.showToast('窗口材质未生效', (r && (r.error || r.code)) || '平台拒绝了该效果', 'error');
+        if (!quiet) CM.showToast('窗口材质未生效', (r && (r.error || r.code)) || '平台拒绝了该效果', 'error');
         paint();
         return false;
       }
       // 材质确认应用之后才放页面背景透明（透出材质）
       return CM.api('window.setBackgroundTransparency', { transparent: true }).then(function(t) {
         if (!t || t.success === false) {
-          CM.showToast('背景透明未生效', '材质可能被页面背景挡住', 'error');
+          if (!quiet) CM.showToast('背景透明未生效', '材质可能被页面背景挡住', 'error');
         }
         paint();
         return true;
       });
     }, function(e) {
-      CM.failToast(e, '窗口材质设置失败');
+      if (!quiet) CM.failToast(e, '窗口材质设置失败');
       paint();
       return false;
     });

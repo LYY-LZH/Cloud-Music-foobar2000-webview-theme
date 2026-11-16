@@ -138,7 +138,8 @@
   // （主界面是 JS 写 documentElement 的内联变量，小窗拿不到，必须这样传）
   CM.publishTheme = function(h, s, l) {
     if (!fb.sharedState || typeof fb.sharedState.set !== 'function') return;
-    try { fb.sharedState.set('cm:theme', { h: h, s: s, l: l }, false, 12 * 3600 * 1000); } catch (e) {}
+    // light 随主题一起带：小窗跟随主窗口的明亮/深色（popup.js 收到即切 body.light）
+    try { fb.sharedState.set('cm:theme', { h: h, s: s, l: l, light: !!(document.body && document.body.classList.contains('light')) }, false, 12 * 3600 * 1000); } catch (e) {}
   };
 
   // 当前封面也发一份给小窗：在线曲目的封面由主题反查/下载成 dataURL，小窗自己
@@ -337,7 +338,7 @@
     var opts = {
       // 带版本号：popup.html 自己也改了（结构/CSS）时，避免 WebView2 命中旧页面
       // 却加载了新的 popup.js —— 两边版本对不上会出现元素找不到的怪问题
-      url: 'popup.html?mode=' + m + '&v=16',
+      url: 'popup.html?mode=' + m + '&v=17',
       title: 'CloudMusic ' + cfg.label,
       width: g.w,
       height: g.h,

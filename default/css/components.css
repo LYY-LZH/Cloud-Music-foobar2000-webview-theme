@@ -359,7 +359,9 @@ body:not(.is-playing) .eq-bars i{animation-play-state:paused;height:30%}
 }
 .ctrl-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ctrl-btn.play-btn{
-  width:40px;height:40px;background:var(--text);color:var(--bg-0);margin:0 4px;
+  /* 字形色不能沿用 --bg-0：窗口材质（body.material-on）把 --bg-0 换成 transparent
+     透出 Mica/亚克力，会连按钮图标一起变全透明 —— 这里固定回最深底色的原值 */
+  width:40px;height:40px;background:var(--text);color:#101013;margin:0 4px;
   transition:transform var(--t-fast),box-shadow var(--t-fast),background var(--t-fast);
 }
 .ctrl-btn.play-btn:hover{background:#fff;color:#000;transform:scale(1.06);box-shadow:0 4px 14px rgba(0,0,0,0.35)}
@@ -1237,4 +1239,3 @@ tr.batch-selected:hover{background:var(--accent-soft-2) !important}
    亚克力纹理更碎，底色再淡一点。html,body 的 background 是 var(--bg-0)，改变量即可 */
 body.material-on{--bg-0:transparent;--bg-1:rgba(20,21,27,.82);--bg-2:rgba(27,28,36,.86);--bg-3:rgba(38,39,49,.92)}
 body.material-on.material-acrylic{--bg-1:rgba(20,21,27,.68);--bg-2:rgba(27,28,36,.74);--bg-3:rgba(38,39,49,.82)}
-

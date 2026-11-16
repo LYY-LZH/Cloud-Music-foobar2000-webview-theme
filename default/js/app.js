@@ -297,6 +297,9 @@
     var readyFn = (typeof fb.ready === 'function') ? fb.ready.bind(fb) : function() { return Promise.resolve(); };
     readyFn().then(function() {
       CM.initClock();
+      // 小窗可能在主题加载前就开着：就绪后主动发一次主题（含明亮标记），
+      // 不等下一次封面取色（一直没播放时小窗就永远收不到 light）
+      if (CM.publishTheme) CM.publishTheme(CM._accentHue || 0, CM._accentS, CM._accentL);
       // 能力探测：拉一次宿主方法表，新功能据此显隐（失败保持"未知"，不误藏功能）
       var capsP = (CM.caps && CM.caps.init) ? CM.caps.init() : Promise.resolve();
       // 常驻托盘：等能力表回来再按设置恢复（旧宿主上 supported() 为假，自动跳过）

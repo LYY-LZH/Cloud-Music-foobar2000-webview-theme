@@ -154,6 +154,8 @@
     root.setProperty('--accent-s', t.s + '%');
     root.setProperty('--accent-l', t.l + '%');
     root.setProperty('--accent', 'hsl(' + t.h + ',' + t.s + '%,' + t.l + '%)');
+    // 明暗跟随主窗口（cm:theme.light；旧主窗口不发这个字段 = 保持深色）
+    document.body.classList.toggle('light', !!t.light);
   }
 
   /* ---------- 封面 ----------
