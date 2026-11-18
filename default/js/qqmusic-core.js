@@ -1182,6 +1182,16 @@
       { t: cleanTitle(stripBrackets(base)), a: '' }
     ];
     if (artist) rounds.push({ t: String(artist).trim(), a: base, swap: true });   // 写反的行
+    // 与 findLyric 同款去重：不含括号/轨号的行（导入文本的常态）前几轮完全相同，
+    // 不去重会把同一关键词把 qqSearch（聚合+联想两通道）原样重打几遍 —— 匹配不上
+    // 的行才会跑完全部轮次，白打请求还抬高匿名态触发限流的概率
+    var seen = {};
+    rounds = rounds.filter(function (r) {
+      var kt = String(r.t || '') + '\u0001' + String(r.a || '') + (r.swap ? '\u0002' : '');
+      if (seen[kt]) return false;
+      seen[kt] = 1;
+      return true;
+    });
     var best = null;
     function runRound(i) {
       if (i >= rounds.length) return Promise.resolve(best);

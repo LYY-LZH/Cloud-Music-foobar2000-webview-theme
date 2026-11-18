@@ -109,10 +109,11 @@
   CM._addPaths = function(playlistIdx, paths, okMsg) {
     var params = { paths: paths };
     if (playlistIdx !== undefined && playlistIdx >= 0) params.playlist = playlistIdx;
-    CM.api('playlist.addPathsAsync', params).then(function(res) {
-      if (res && res.success !== false) CM.showToast(okMsg, null, 'success');
-      else CM.showToast('添加失败', res && res.error ? res.error : '路径可能无效', 'error');
-    });
+    // 写操作走 apiOr：CM.api 会把传输级失败（含 2.1.0 起的 30s TIMEOUT）吞成 null，
+    // 落进"路径可能无效"的旧提示里 —— 归因失真
+    CM.apiOr('playlist.addPathsAsync', params).then(function() {
+      CM.showToast(okMsg, null, 'success');
+    }, function(e) { CM.failToast(e, '添加失败'); });
   };
 
   /* ============================================
@@ -473,9 +474,14 @@
     if (els.plFilter && els.plFilter.value !== state.plFilter) els.plFilter.value = state.plFilter;
     if (idx == null || idx < 0) return;
     if (!state.plFilter) {
+      // 代际递增要放在空分支：在途的 getMatchingRows 回包若后到，不能把
+      // 刚清空的视图又盖回筛选态（筛选框已空、表格却是筛选结果）
+      CM._filterLoadId++;
       state.filterRows = null;
       state.filterTracks = null;
       CM.setPlFilterMeta(null, null);
+      // 缓存仍是这张歌单且没有置脏时直接重画 —— 清空筛选不必整单重拉
+      if (CM._tablePlaylist === idx && !CM._plViewDirty) { CM.renderTrackTable(); return; }
       CM.renderPlaylistView(idx);
       return;
     }
@@ -492,6 +498,11 @@
         return;
       }
       var rows = r.rows || r.matches || r.items || [];
+      // 进入筛选视图就清掉排序：筛选视图目前不排序（见 renderTrackTable），
+      // 留着旧 sortKey 会让箭头与实际行序不符，还会挡住 Alt+↑↓（movePlaylistTracks 见
+      // sortKey 非空即拒绝）。清空筛选后按宿主原始顺序显示，要排序再点表头。
+      state.sortKey = null;
+      state.sortAsc = true;
       if (!rows.length) {
         state.filterRows = [];
         state.filterTracks = [];
@@ -611,11 +622,25 @@
       : playlistEmptyHTML(CM.icons.note, '还没有歌单', '点左侧「我的歌单」旁的 ＋ 新建，或直接拖放音频文件到窗口')) + '</td></tr>';
   };
 
-  CM.renderPlaylistView = function(idx) {
+  /* 歌单视图置脏标记：任何 playlist:* 事件（refreshPlaylistUI）都会置上 ——
+     宿主侧内容可能变了，下一次进播放列表页必须整单重拉。完整加载完成后清除。
+     与媒体库的 _songsCache 快路径同一思路：内容变化一定走事件，事件没来时
+     缓存即权威，切标签 / 清筛选不必每次都串行重拉整张歌单（三千首 = 6 次往返）。 */
+  CM._plViewDirty = false;
+
+  CM.renderPlaylistView = function(idx, opts) {
     // 歌单缓存已加载且一张都没有（首次使用 / 最后一张被删）：给引导空态，
     // 不再向宿主要一个必然失败的列表（那会显示成"加载失败"）
     if (Array.isArray(CM.playlists) && !CM.playlists.length) {
       CM.renderPlaylistEmptyState();
+      return;
+    }
+    // 快路径：渲染中的仍是这张歌单、缓存未置脏 —— 直接重画表格。
+    // （switchTab / openPlaylist 重入时走这里；事件置脏后走下面的完整加载。）
+    if ((opts && opts.cachedOk) && CM._tablePlaylist === idx &&
+        !CM._plViewDirty && state.trackCache.length) {
+      CM.renderTrackTable();
+      if (state.plFilter) CM.applyPlaylistFilter(state.plFilter);
       return;
     }
     var pl = (CM.playlists || []).find(function(p) { return p.index === idx; }) || {};
@@ -672,6 +697,7 @@
     loadChunk(0, []).then(function(tracks) {
       if (loadId !== CM._playlistViewLoadId || tracks == null) { cancelLoading(); return; }
       cancelLoading();
+      CM._plViewDirty = false;   // 刚拉到的就是宿主现状，缓存重新可信
       CM._tablePlaylist = idx;
       state.trackCache = tracks;
       state.playlistTracksTotal = state.playlistTracksTotal || tracks.length;
@@ -752,9 +778,9 @@
   function metaTagsChanged(changedIdxs) {
     if (!changedIdxs.length) return;
     if (state.sortKey) {
-      // 排序模式下防抖全量重渲染（多批合并为一次）
+      // 排序模式下防抖全量重渲染（多批合并为一次）；keepSel 保住用户的多选
       clearTimeout(_metaRenderTimer);
-      _metaRenderTimer = setTimeout(CM.renderTrackTable, 100);
+      _metaRenderTimer = setTimeout(function() { CM.renderTrackTable(true); }, 100);
     } else {
       CM._updateTrackRows(changedIdxs);
     }
@@ -1035,10 +1061,12 @@
       }
     });
   };
-  CM.renderTrackTable = function() {
+  // keepSel = 元数据增量驱动的重渲染：行上的 data-index 是歌单真实行号、渲染前后
+  // 不变，批量多选仍然有效 —— 清空只会把用户正进行的 Ctrl+多选悄悄丢掉。
+  // 视图结构真正变化（排序 / 筛选 / 换歌单）的调用方不传它，照旧清空。
+  CM.renderTrackTable = function(keepSel) {
     CM._lastPlayingTr = null; // 清除旧引用（innerHTML 替换后旧 DOM 已分离）
-    // 清除批量选择（表格重建后旧索引失效）
-    if (state.batchSelected.size > 0) {
+    if (!keepSel && state.batchSelected.size > 0) {
       state.batchSelected.clear();
       CM._updateBatchBar();
     }
@@ -1122,8 +1150,9 @@
       var sig = realIdx + '|' + (playing ? 1 : 0) + '|' + t.name + '|' + t.artist + '|' + t.album + '|' + t.duration + '|' + t.bitrate;
       var tr = oldByIdx[realIdx];
       if (tr && tr._rowSig === sig) {
-        // 复用：与全量重建行为一致地清除选择态（入口已 clear batchSelected）
-        if (tr.classList.contains('batch-selected') || tr.classList.contains('selected')) {
+        // 复用：与全量重建行为一致地清除选择态（入口已 clear batchSelected；
+        // keepSel 渲染保留它们 —— 选择集没动）
+        if (!keepSel && (tr.classList.contains('batch-selected') || tr.classList.contains('selected'))) {
           tr.classList.remove('batch-selected', 'selected');
         }
         var numCell = tr.children[0];
@@ -1131,7 +1160,9 @@
         else if (numCell.textContent !== String(row + 1)) numCell.textContent = row + 1;
       } else {
         tr = document.createElement('tr');
-        if (playing) tr.className = 'playing';
+        if (playing) tr.classList.add('playing');
+        // keepSel 渲染里签名变化的行被重建：把仍在选择集里的行补回高亮
+        if (keepSel && state.batchSelected.has(realIdx)) tr.classList.add('batch-selected');
         tr.setAttribute('data-index', realIdx);
         tr._rowSig = sig;
         tr.innerHTML =
@@ -1519,14 +1550,11 @@
           items.push({
             label: name + (count ? ' (' + count + ')' : ''),
             action: function() {
-              CM.api('playlist.addPathsAsync', { playlist: idx, paths: paths }).then(function(res) {
-                if (res && res.success !== false) {
-                  // addPathsAsync 是"已在后台开始添加"的投递回执 —— 提示语照这个口径写
-                  CM.showToast('正在添加', paths.length + ' 首到「' + name + '」', 'success');
-                } else {
-                  CM.showToast('添加失败', res && res.error ? res.error : '歌单可能被锁定', 'error');
-                }
-              });
+              // apiOr：宿主拒（锁定）/ 超时要如实归因，不能落进"歌单可能被锁定"的笼统话
+              CM.apiOr('playlist.addPathsAsync', { playlist: idx, paths: paths }).then(function() {
+                // addPathsAsync 是"已在后台开始添加"的投递回执 —— 提示语照这个口径写
+                CM.showToast('正在添加', paths.length + ' 首到「' + name + '」', 'success');
+              }, function(e) { CM.failToast(e, '添加失败'); });
             }
           });
         });

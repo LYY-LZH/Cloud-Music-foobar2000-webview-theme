@@ -365,6 +365,23 @@
     return seg.toLowerCase();
   }
 
+  /* 只写内存并置脏，落盘由调用方在整批结束时做一次 —— 批量播放/下载 N 个视频
+     逐首全量 JSON.stringify + 同步写 localStorage，是网易云/QQ 两页已经修过的
+     同款主线程开销（400 条满表 ≈ 100KB/次）。 */
+  var _urlMetaDirty = false;
+
+  function persistUrlMeta() {
+    if (!_urlMetaDirty) return;
+    _urlMetaDirty = false;
+    var map = _urlMeta || {};
+    var keys = Object.keys(map);
+    if (keys.length > URLMETA_MAX) {
+      keys.sort(function (a, b) { return (map[a].ts || 0) - (map[b].ts || 0); });
+      for (var i = 0; i < (keys.length - URLMETA_MAX); i++) delete map[keys[i]];
+    }
+    try { localStorage.setItem(LS_URLMETA, JSON.stringify(map)); } catch (e) {}
+  }
+
   function rememberUrl(url, meta) {
     if (!url || !meta) return;
     var key = urlKey(url);
@@ -375,12 +392,7 @@
       title: meta.title || '', artist: meta.artist || '', album: meta.album || '',
       pic: meta.pic || '', ts: Date.now()
     };
-    var keys = Object.keys(map);
-    if (keys.length > URLMETA_MAX) {
-      keys.sort(function (a, b) { return (map[a].ts || 0) - (map[b].ts || 0); });
-      for (var i = 0; i < keys.length - URLMETA_MAX; i++) delete map[keys[i]];
-    }
-    try { localStorage.setItem(LS_URLMETA, JSON.stringify(map)); } catch (e) {}
+    _urlMetaDirty = true;
   }
 
   function metaFromUrl(u) {
@@ -438,7 +450,7 @@
      ------------------------------------------------------------
      aid 这条路径有两个用处：① 界面支持 av 号链接；② 映射丢了（localStorage 被
      清 / 超过 400 条被裁）时，直链文件名里还剩 aid，用它把 bvid + cid 找回来。
-     官方 wbi/view 同时认 bvid 与 aid（实测见 AGENTS 第十一轮）。 */
+     官方 wbi/view 同时认 bvid 与 aid（实测可用）。 */
   function videoDetail(sel) {
     var params = {};
     if (typeof sel === 'string') params.bvid = sel;
@@ -550,6 +562,7 @@
     var workers = [];
     for (var w = 0; w < Math.min(2, tracks.length); w++) workers.push(worker());
     return Promise.all(workers).then(function () {
+      persistUrlMeta();   // 整批只落盘一次（rememberUrl 只写内存）
       return { urls: out.filter(Boolean), failed: failed };
     });
   }
@@ -599,6 +612,7 @@
     var workers = [];
     for (var w = 0; w < Math.min(2, tracks.length); w++) workers.push(worker());
     return Promise.all(workers).then(function () {
+      persistUrlMeta();   // 整批只落盘一次（rememberUrl 只写内存）
       return { items: out.filter(Boolean), failed: failed };
     });
   }
@@ -618,6 +632,7 @@
     }
     return audioUrl(meta.bvid, meta.cid).then(function (r) {
       rememberUrl(r.url, meta);
+      persistUrlMeta();   // 单发路径没有整批收尾，就地落盘一次
       return r.url;
     });
   }
@@ -678,6 +693,11 @@
         for (var i = 0; i < (keys.length >> 1); i++) delete _coverCache[keys[i]];
       }
       return v;
+    }).catch(function () {
+      // 兜底：意外异常不能让 _coverPending 留下悬空条目 —— 留下了这张封面以后
+      // 就永远复用同一个 rejected promise（与 QQ / 网易云两处同款闸门对齐）
+      delete _coverPending[url];
+      return url;
     });
     _coverPending[url] = p;
     return p;

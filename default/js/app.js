@@ -236,13 +236,16 @@
       // 歌单结构可能被外部改动（宿主界面 / 其它窗口）：上下文"路径 → 行号"映射
       // 随之行号失效，弃用快路径，下一次双击重新读回
       if (CM._ctxSynced) CM._ctxSynced = null;
+      // 歌单视图缓存置脏：内容可能变了，下次进播放列表页整单重拉（renderPlaylistView
+      // 的快路径只认干净缓存；本次若正停在播放列表页，下面的重拉会清掉它）
+      CM._plViewDirty = true;
       CM.loadPlaylists();
       if (CM.state.currentTab === 'playlist' && CM.state.currentPlaylistIndex >= 0) {
         CM.renderPlaylistView(CM.state.currentPlaylistIndex);
       }
     }, 200);
     ['playlist:created', 'playlist:renamed', 'playlist:removed', 'playlist:activated',
-     'playlist:itemsAdded', 'playlist:itemsRemoved', 'playlist:itemsReordered'
+     'playlist:itemsAdded', 'playlist:itemsRemoved', 'playlist:itemsReordered', 'playlist:itemsReplaced'
     ].forEach(function(ev) { fb.on(ev, refreshPlaylistUI); });
 
     // 媒体库就绪后重绘发现页（首次启动时库可能延迟初始化）
@@ -250,11 +253,13 @@
       if (CM.state.currentTab === 'discover') CM.renderDiscover();
     });
 
-    // 标签写入完成事件（metadata.write / removeTag 异步完成时广播）
+    // 标签写入完成事件（metadata.write / removeTag 异步完成时广播）。
+    // keepSel：行号没变，刷新表格不该清掉用户进行中的 Ctrl+多选（其它窗口写的
+    // 标签也会走到这里）
     fb.on('metadata:writeComplete', function(e) {
       if (e && e.success) {
         // 刷新播放列表表格以显示更新后的标签
-        if (CM.state.currentTab === 'playlist') CM.renderTrackTable();
+        if (CM.state.currentTab === 'playlist') CM.renderTrackTable(true);
       }
     });
   }

@@ -645,13 +645,25 @@
               failed.push({ raw: it.raw, why: netFail ? '搜索失败（网络）' : '未匹配到歌曲' });
               return;
             }
-            /* 记 mediaMid→专辑 映射：导入歌单的封面反查靠它（同 playTracks）。
-               先攒起来、整批落盘 —— rememberMediaCovers 每次都把整张映射表
-               JSON.stringify 后同步写 localStorage（外加 rememberNames 再写一张），
-               逐行调用在几百首的导入里就是几百次全量序列化 */
-            if (m.mediaMid && m.albummid) coverMids.push(m);
+            /* 记「直链 ↔ 曲目」映射（同 playTracks）。先攒起来、整批落盘 ——
+               rememberMediaCovers 每次都把整张映射表 JSON.stringify 后同步写
+               localStorage，逐行调用在几百首的导入里就是几百次全量序列化。
+               **不按 m.mediaMid && m.albummid 门控**：无 Cookie 时 matchSong 只有
+               联想通道、命中全都没有 mediaMid，门控会把整批导入挡在 namesMap 之外
+               —— 写进歌单的行没有 songmid，第二次播放 vkey 恒回空 purl（必失败，
+               用户看到的是"导入成功的歌一首都放不了"）。rememberMediaCovers 内部
+               本就按字段各自过滤（封面表要 mediaMid+albummid，歌名表只要 mediaMid），
+               放进来的都安全。 */
+            coverMids.push(m);
             /* 流播固定 MP3（同 playTracks；无损请用下载） */
             return QQBridge.resolveStream(m.songmid, 'mp3').then(function (rv) {
+              // 联想通道的命中没有 mediaMid，解析结果里才有真实的（songDetail 按
+              // songmid 补的）—— 把它补进映射批，二次播放才能对回 songmid 重解析
+              if (!m.mediaMid && rv && rv.mediaMid) {
+                coverMids.push({ mediaMid: rv.mediaMid, songmid: m.songmid,
+                                 title: m.title, singer: m.singer, album: m.album,
+                                 albummid: m.albummid, interval: m.interval });
+              }
               // 与两页其余写入点统一用 addPathsSequential：addPaths 由 foobar 按"添加
               // 文件"的方式解析、不保序（此处单路径侥幸正确，统一口径免得日后改批量踩坑）
               return apiOr('playlist.addPathsSequential', { playlist: idx, paths: [rv.url] }).then(function () {

@@ -545,13 +545,17 @@
   CM.applyMaterial = function(mode, quiet) {
     mode = (mode === 'mica' || mode === 'acrylic') ? mode : '';
     CM._materialApplied = mode;
-    function paint() {
-      document.body.classList.toggle('material-on', !!mode);
-      document.body.classList.toggle('material-acrylic', mode === 'acrylic');
+    /* 参数 on 是"实际生效的档位"：材质被平台拒绝 / 宿主不支持时必须画 '' ——
+       material-on 的半透明令牌叠在不透明窗口上会把界面染花（Win10 上选 Mica
+       就是这条路）。_materialApplied 仍记请求值，applyLightMode 切换明暗时还会
+       按它重发一次（失败重试无害）。 */
+    function paint(on) {
+      document.body.classList.toggle('material-on', !!on);
+      document.body.classList.toggle('material-acrylic', on === 'acrylic');
     }
     if (!(CM.caps && CM.caps.has('window.setMica'))) {
       if (mode && !quiet) CM.showToast('宿主不支持窗口材质', '需要较新的 foo_ui_webview2（Win11）', 'error');
-      paint();
+      paint('');
       return Promise.resolve(false);
     }
     if (!mode) {
@@ -559,7 +563,7 @@
         CM.api('window.setMica', { enabled: false }),
         CM.api('window.setAcrylic', { enabled: false }),
         CM.api('window.setBackgroundTransparency', { transparent: false })
-      ]).then(paint);
+      ]).then(function() { paint(''); });
     }
     // 材质深浅跟随主题（明亮模式发 darkMode:false）——宿主接不接受是它的事，
     // 页面侧的可读性由 components.css 的 body.light.material-on 纱底层兜底
@@ -569,7 +573,7 @@
     return apply.then(function(r) {
       if (!r || r.success === false || r.enabled === false) {
         if (!quiet) CM.showToast('窗口材质未生效', (r && (r.error || r.code)) || '平台拒绝了该效果', 'error');
-        paint();
+        paint('');
         return false;
       }
       // 材质确认应用之后才放页面背景透明（透出材质）
@@ -577,12 +581,12 @@
         if (!t || t.success === false) {
           if (!quiet) CM.showToast('背景透明未生效', '材质可能被页面背景挡住', 'error');
         }
-        paint();
+        paint(mode);
         return true;
       });
     }, function(e) {
       if (!quiet) CM.failToast(e, '窗口材质设置失败');
-      paint();
+      paint('');
       return false;
     });
   };

@@ -23,13 +23,14 @@
 .hero-seal{display:none}
 
 body.light{
-  /* 纸 */
-  --bg-0:#e8e1cf;   /* 陈纸：标题栏/侧栏 */
-  --bg-1:#f1ebdb;   /* 宣纸：主区域 */
-  --bg-2:#f9f5e9;   /* 净纸：卡片/输入框 */
-  --bg-3:#e5dbc2;   /* 淡墨渍：悬停（纸上"压深"比"提亮"更看得见） */
-  --bg-4:#dcd0b0;   /* 重渍：激活 */
-  --glass:hsla(40,42%,92%,0.9);
+  /* 纸（色度收敛过：全开饱和 44% 的黄在大面积上发黄，两轮降到 10–14% 保留
+     暖调、去掉黄味 —— 读作"暖米白"；再淡就冷了，这是下限） */
+  --bg-0:#e9e6e0;   /* 陈纸：标题栏/侧栏 */
+  --bg-1:#f1efe9;   /* 宣纸：主区域 */
+  --bg-2:#f8f7f3;   /* 净纸：卡片/输入框 */
+  --bg-3:#e4e1d9;   /* 淡墨渍：悬停（纸上"压深"比"提亮"更看得见） */
+  --bg-4:#dad7cc;   /* 重渍：激活 */
+  --glass:hsla(45,14%,92%,0.9);
 
   /* 墨（暖墨，非冷灰黑） */
   --text:#2b2416;
@@ -47,9 +48,9 @@ body.light{
   --accent-glow:rgba(178,60,40,0.38);
 
   /* 阴影带暖墨色 */
-  --shadow-1:0 1px 2px rgba(72,58,32,0.07),0 3px 10px rgba(72,58,32,0.08);
-  --shadow-2:0 4px 14px rgba(72,58,32,0.10),0 14px 34px rgba(72,58,32,0.13);
-  --shadow-pop:0 6px 18px rgba(72,58,32,0.14),0 16px 44px rgba(72,58,32,0.18);
+  --shadow-1:0 1px 2px rgba(52,50,46,0.07),0 3px 10px rgba(52,50,46,0.08);
+  --shadow-2:0 4px 14px rgba(52,50,46,0.10),0 14px 34px rgba(52,50,46,0.13);
+  --shadow-pop:0 6px 18px rgba(52,50,46,0.14),0 16px 44px rgba(52,50,46,0.18);
 
   /* 歌单横幅：墨灰底 + 一缕作品色相（大面积永远是灰调子，色相只做牵丝，
      避免洋红/青柠这类色相在淡彩下发脏、再撞上朱砂） */
@@ -66,8 +67,8 @@ body.light .deco{color:hsla(var(--accent-h),calc(var(--accent-s) * 0.35),30%,1)}
 body.light .deco-ink{display:block;position:absolute;pointer-events:none}
 /* 齿轮与音箱退场 */
 body.light #bgGears .deco-item,body.light .deco-side .d-speaker,body.light .deco-side .d-woofer{display:none}
-/* 远山：主区底部一条（三层尖峰剪影，山脊勾细墨，山体向下淡出化入纸面）。
-   收窄成 200px 的条 —— 占半屏的"大山水"会压内容，也显幼稚；
+/* 远山：主区底部一条（四层全宽连续剪影，近浓远淡，云带断白；山体向下
+   淡出化入纸面）。收窄成 200px 的条 —— 占半屏的"大山水"会压内容，也显幼稚；
    整体 0.9：山是压底气氛组，不许抢内容的戏 */
 body.light .di-mount{left:0;bottom:0;width:100%;height:200px;opacity:0.9}
 /* 表格滚动区垫一层宣纸纱：透过透明表格的山影只剩一丝墨意 */
@@ -78,6 +79,27 @@ body.light .di-ripple{left:36px;bottom:-10px;width:160px;height:160px;opacity:0.
   animation:speaker-sway 3.6s ease-in-out infinite,woofer-breathe 1.9s ease-in-out infinite;
   animation-play-state:paused;will-change:transform,opacity}
 body.is-playing .di-ripple{animation-play-state:running}
+/* 远空飞鸟：三两笔淡墨（远小近大、错落上行），落在两峰之间的留白里。
+   bottom 要压进山带内（两峰间远脊上方的空阔处）—— 放高了会被发现页 hero 卡整片盖住 */
+body.light .di-birds{left:45%;bottom:148px;width:130px;height:70px;opacity:0.9}
+body.light .di-birds path{fill:none;stroke:currentColor;stroke-linecap:round}
+/* 落款 + 闲章：横题「山水有清音」（手卷题跋式）+「听」印，落在 hero 与卡阵之间那条
+   常年露空的带上 —— 竖排会被发现页 hero 整块盖住，横款在所有页面都至少透出纱底。
+   墨字是固定浓墨（题款比山重，不随淡彩偏色），印泥朱砂固定；
+   播放时「听」印提神、暂停即静 */
+body.light .di-inscription{right:56px;bottom:127px;display:flex;align-items:center;gap:10px}
+body.light .di-inscription-text{font-family:'KaiTi','STKaiti',Georgia,serif;white-space:nowrap;
+  font-size:15.5px;letter-spacing:0.18em;color:rgba(56,47,30,0.5)}
+body.light .di-inscription-seal{
+  display:flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;
+  background:radial-gradient(circle at 32% 28%, #c04631, #b23c28 55%, #9c3018);
+  color:#f6f2e8;font-family:'KaiTi','STKaiti',Georgia,serif;font-size:12px;font-weight:700;
+  border-radius:4px 5px 3px 6px / 5px 3px 6px 4px;transform:rotate(-2deg);
+  box-shadow:inset 0 0 0 1px rgba(246,239,221,0.5);
+  opacity:0.62;transition:opacity 0.8s var(--ease)}
+body.is-playing .di-inscription-seal{opacity:0.9}
+/* 极窄窗口时飞鸟与落款会挤进同一段空带 —— 保落款，藏飞鸟 */
+@media (max-width:810px){body.light .di-birds{display:none}}
 /* 淡彩晕染：两层封面色相的远池 */
 body.light .deco-wash{
   background:
@@ -105,10 +127,12 @@ body.light .hero-wave-bg img{opacity:0.4}
 body.light .hero-seal{
   display:flex;align-items:center;justify-content:center;
   position:absolute;top:24px;right:30px;width:46px;height:46px;
-  background:var(--accent);color:#f6efdd;
+  /* 印泥的浓淡不匀（radial 双色）+ 圆角不对称 = 手刻印面的 irregular 感 */
+  background:radial-gradient(circle at 32% 28%, #c14a34, #b23c28 58%, #9c3018);
+  color:#f6f2e8;
   font-family:'KaiTi','STKaiti',Georgia,serif;font-size:27px;font-weight:700;
-  border-radius:8px;transform:rotate(3deg);
-  box-shadow:inset 0 0 0 2px rgba(246,239,221,0.55),0 2px 10px rgba(72,58,32,0.25);
+  border-radius:7px 10px 8px 11px / 10px 7px 11px 8px;transform:rotate(3deg);
+  box-shadow:inset 0 0 0 2px rgba(246,239,221,0.55),0 2px 10px rgba(52,50,46,0.25);
 }
 /* 大标题上楷体 */
 body.light .dc-hero-title,body.light .pl-header-name,body.light .set-title{
@@ -116,29 +140,29 @@ body.light .dc-hero-title,body.light .pl-header-name,body.light .set-title{
 body.light .dc-btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 16px var(--accent-glow)}
 body.light .dc-btn-primary svg{fill:currentColor}
 body.light .dc-btn-primary:hover{box-shadow:0 6px 22px var(--accent-glow);transform:translateY(-1px)}
-body.light .dc-btn-ghost{background:rgba(72,58,32,0.08);color:var(--text);border:1px solid rgba(90,74,46,0.22)}
-body.light .dc-btn-ghost:hover{background:rgba(72,58,32,0.15)}
+body.light .dc-btn-ghost{background:rgba(52,50,46,0.08);color:var(--text);border:1px solid rgba(90,74,46,0.22)}
+body.light .dc-btn-ghost:hover{background:rgba(52,50,46,0.15)}
 
 /* ============ 歌单横幅：淡彩宣上的墨字 ============ */
 body.light .playlist-header::after{
-  background:linear-gradient(180deg,hsla(40,38%,95%,0) 0%,hsla(40,35%,93%,0.4) 62%,var(--bg-1) 100%);
+  background:linear-gradient(180deg,hsla(45,12%,95%,0) 0%,hsla(45,10%,93%,0.4) 62%,var(--bg-1) 100%);
 }
 body.light .pl-header-tag{color:rgba(90,74,46,0.65)}
 body.light .pl-header-name{color:var(--text);text-shadow:none}
 body.light .pl-header-meta{color:rgba(90,74,46,0.72)}
 body.light .pl-cover.ph svg{stroke:rgba(90,74,46,0.4)}
-body.light .pl-filter-box{background:rgba(72,58,32,0.07);border-color:rgba(90,74,46,0.18)}
-body.light .pl-filter-box:focus-within{background:rgba(72,58,32,0.11);border-color:var(--accent)}
+body.light .pl-filter-box{background:rgba(52,50,46,0.07);border-color:rgba(90,74,46,0.18)}
+body.light .pl-filter-box:focus-within{background:rgba(52,50,46,0.11);border-color:var(--accent)}
 body.light .pl-filter-box svg{stroke:rgba(90,74,46,0.55)}
 body.light .pl-filter-box input{color:var(--text)}
 body.light .pl-filter-box input::placeholder{color:rgba(90,74,46,0.45)}
-body.light .pl-filter-clear{background:rgba(72,58,32,0.12);color:var(--text)}
-body.light .pl-filter-clear:hover{background:rgba(72,58,32,0.22)}
-body.light .pl-filter-save{border:1px solid rgba(90,74,46,0.2);background:rgba(72,58,32,0.06);color:var(--text)}
-body.light .pl-filter-save:hover{background:rgba(72,58,32,0.13);border-color:rgba(90,74,46,0.3)}
+body.light .pl-filter-clear{background:rgba(52,50,46,0.12);color:var(--text)}
+body.light .pl-filter-clear:hover{background:rgba(52,50,46,0.22)}
+body.light .pl-filter-save{border:1px solid rgba(90,74,46,0.2);background:rgba(52,50,46,0.06);color:var(--text)}
+body.light .pl-filter-save:hover{background:rgba(52,50,46,0.13);border-color:rgba(90,74,46,0.3)}
 body.light .pl-filter-meta{color:rgba(90,74,46,0.72)}
-body.light .pl-btn-ghost{background:rgba(72,58,32,0.08);color:var(--text);border:1px solid rgba(90,74,46,0.2)}
-body.light .pl-btn-ghost:hover{background:rgba(72,58,32,0.16)}
+body.light .pl-btn-ghost{background:rgba(52,50,46,0.08);color:var(--text);border:1px solid rgba(90,74,46,0.2)}
+body.light .pl-btn-ghost:hover{background:rgba(52,50,46,0.16)}
 
 /* ============ 内容行悬停：纸上"压深"才看得见 ============ */
 body.light .dc-track:hover,
@@ -151,29 +175,30 @@ body.light .tree-node:hover{background:var(--bg-3)}
 
 /* ============ 组件级修正（深色语境写死的白色系 / 对比度不足） ============ */
 body.light .track-table tbody tr:not(:last-child) td{border-bottom-color:rgba(90,74,46,0.07)}
-/* 播放按钮：深色是"白圆底黑字"，水墨镜像成"墨圆底纸字"（背景仍是 --text 浓墨） */
-body.light .ctrl-btn.play-btn{color:#f1ebdb}
-body.light .ctrl-btn.play-btn:hover{background:#171208;color:#fff;box-shadow:0 4px 14px rgba(72,58,32,0.25)}
+/* 播放按钮：深色是"白圆底黑字"，照搬反色圆在纸上就是一团浓墨（太压纸面）；
+   改成与标题栏徽标/主按钮同一枚朱砂印，印文用纸色（同落款「听」印的印文字） */
+body.light .ctrl-btn.play-btn{background:var(--accent);color:#f6f2e8;box-shadow:0 2px 10px var(--accent-glow)}
+body.light .ctrl-btn.play-btn:hover{background:#9d3421;color:#f6f2e8;box-shadow:0 5px 16px var(--accent-glow)}
 /* 白色滑块拇指在浅轨道上加一圈细描边 */
-body.light .seek-bar::-webkit-slider-thumb{box-shadow:0 1px 5px rgba(72,58,32,0.35),0 0 0 1px rgba(90,74,46,0.16)}
+body.light .seek-bar::-webkit-slider-thumb{box-shadow:0 1px 5px rgba(52,50,46,0.35),0 0 0 1px rgba(90,74,46,0.16)}
 body.light .vol-slider::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(90,74,46,0.16)}
 /* 队列历史面板的内衬底 */
-body.light .queue-hist-panel{background:rgba(72,58,32,0.045)}
+body.light .queue-hist-panel{background:rgba(52,50,46,0.045)}
 /* 浮层投影压柔 + 右键菜单/弹层滚动条（墨色） */
-body.light .lib-pager{box-shadow:0 8px 24px rgba(72,58,32,0.1)}
-body.light .queue-drawer{box-shadow:-16px 0 48px rgba(72,58,32,0.16)}
-body.light .search-suggest{border-color:rgba(90,74,46,0.14);box-shadow:0 12px 32px rgba(72,58,32,0.14)}
+body.light .lib-pager{box-shadow:0 8px 24px rgba(52,50,46,0.1)}
+body.light .queue-drawer{box-shadow:-16px 0 48px rgba(52,50,46,0.16)}
+body.light .search-suggest{border-color:rgba(90,74,46,0.14);box-shadow:0 12px 32px rgba(52,50,46,0.14)}
 body.light .search-suggest-type{border-color:rgba(90,74,46,0.16)}
 body.light .ctx-menu{scrollbar-color:rgba(90,74,46,0.3) transparent}
 body.light .ctx-menu::-webkit-scrollbar-thumb{background:rgba(90,74,46,0.3)}
 body.light .ctx-menu::-webkit-scrollbar-thumb:hover{background:rgba(90,74,46,0.45)}
 body.light .popover{scrollbar-color:rgba(90,74,46,0.3) transparent}
 /* 设置页行内按钮：白 alpha 在纸上看不见 */
-body.light .set-btn{background:rgba(72,58,32,0.06);color:var(--text);border:1px solid rgba(90,74,46,0.18)}
-body.light .set-btn:hover{background:rgba(72,58,32,0.11)}
+body.light .set-btn{background:rgba(52,50,46,0.06);color:var(--text);border:1px solid rgba(90,74,46,0.18)}
+body.light .set-btn:hover{background:rgba(52,50,46,0.11)}
 /* 右侧面板的沉浸入口按钮 */
-body.light .rp-immersive-btn{background:rgba(72,58,32,0.08);border-color:rgba(90,74,46,0.12)}
-body.light .rp-immersive-btn:hover{background:rgba(72,58,32,0.16);color:var(--text)}
+body.light .rp-immersive-btn{background:rgba(52,50,46,0.08);border-color:rgba(90,74,46,0.12)}
+body.light .rp-immersive-btn:hover{background:rgba(52,50,46,0.16);color:var(--text)}
 /* 标题栏 logo 变印章（朱砂方印） */
 body.light .titlebar-logo{background:var(--accent);box-shadow:0 2px 8px var(--accent-glow)}
 /* 拖放遮罩：淡墨幕（白字可读） */
@@ -195,13 +220,14 @@ body.light .lyr-cand-src.netease{color:#b23c28}
 body.light .lyr-cand-badge.sync{color:#567d3f}
 body.light .lyr-cand-badge.plain{color:#9a7430}
 body.light .lyr-cand-badge.words{color:#6b5a9e}
-/* 强调色按钮 hover：朱砂压深（深色是提亮，纸上提亮会发灰） */
-body.light .pl-btn-primary:hover,body.light .modal-btn.primary:hover{background:#932f1f}
+/* 强调色按钮 hover：朱砂压深（深色是提亮，纸上提亮会发灰）——
+   与播放键 hover 同一枚"按下去的印色" */
+body.light .pl-btn-primary:hover,body.light .modal-btn.primary:hover{background:#9d3421}
 
 /* ============ 右侧歌词面板：整栏做成宣纸，封面只剩顶部一点色温 ============
    （第一版纱太薄，深色封面把整个右栏拖暗 —— 现在模糊层近乎退场） */
 body.light .lyrics-blur-bg{filter:blur(26px) brightness(1.3) saturate(0.85);opacity:0.26}
-body.light .lyrics-blur-bg::after{background:linear-gradient(180deg,hsla(40,42%,95%,0.55),hsla(40,40%,94%,0.92))}
+body.light .lyrics-blur-bg::after{background:linear-gradient(180deg,hsla(45,12%,95%,0.55),hsla(45,10%,94%,0.92))}
 
 /* ============ 沉浸页：全屏封面舞台不随主题翻转，整块还原回深色变量 ============ */
 body.light .np-overlay{
@@ -213,28 +239,37 @@ body.light .np-overlay{
   --text-2:rgba(244,244,246,0.64);
   --text-3:rgba(244,244,246,0.38);
   --text-4:rgba(244,244,246,0.22);
+  --bg-1:#16161b;   /* 封面模糊层的兜底底色（blur 前 / 无封面时不透出宣纸） */
   --bg-2:#1e1e25;   /* 唱片中心封面缺失时的兜底色 */
+  --bg-3:#26262f;   /* 流式卡片封面占位 / 歌词空态按钮 */
+  --bg-4:#2f2f3a;   /* 歌词空态按钮 hover（不恢复会在深色舞台上浮出纸色块） */
+  --border:rgba(255,255,255,0.065);
+  --border-strong:rgba(255,255,255,0.12);
+  --glass:rgba(22,22,27,0.92);
 }
+/* 沉浸页内部的滚动条也回到深色：body.light 的墨色滚动条在深色舞台上几乎不可见 */
+body.light .np-overlay ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border:2px solid transparent;background-clip:padding-box}
+body.light .np-overlay ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.24);border:2px solid transparent;background-clip:padding-box}
 
 /* ============ 窗口材质 × 明亮 ============
    宿主的 Mica/亚克力深浅由它自己决定（darkMode 参数在本机 "stored but
    not applied"），透明层后面透出的可能是深色宿主底 —— 页面这边垫
    宣纸色纱保证可读，材质感交给内容层的半透明 */
 body.light.material-on{
-  --bg-0:hsla(40,40%,91%,0.85);
-  --bg-1:hsla(40,38%,93%,0.8);
-  --bg-2:hsla(40,35%,95%,0.84);
-  --bg-3:hsla(40,35%,88%,0.9);
+  --bg-0:hsla(45,12%,91%,0.85);
+  --bg-1:hsla(45,11%,93%,0.8);
+  --bg-2:hsla(45,10%,95%,0.84);
+  --bg-3:hsla(45,10%,88%,0.9);
 }
 body.light.material-on.material-acrylic{
-  --bg-0:hsla(40,40%,91%,0.7);
-  --bg-1:hsla(40,38%,93%,0.66);
-  --bg-2:hsla(40,35%,95%,0.72);
-  --bg-3:hsla(40,35%,88%,0.82);
+  --bg-0:hsla(45,12%,91%,0.7);
+  --bg-1:hsla(45,11%,93%,0.66);
+  --bg-2:hsla(45,10%,95%,0.72);
+  --bg-3:hsla(45,10%,88%,0.82);
 }
 
 /* ============ 小窗（popup.html） ============ */
-body.light #scrim{background:linear-gradient(180deg,hsla(40,40%,96%,0.35) 0%,hsla(var(--accent-h),calc(var(--accent-s) * 0.3),94%,0.72) 45%,hsla(var(--accent-h),calc(var(--accent-s) * 0.3),92%,0.9) 100%)}
+body.light #scrim{background:linear-gradient(180deg,hsla(45,12%,96%,0.35) 0%,hsla(var(--accent-h),calc(var(--accent-s) * 0.3),94%,0.72) 45%,hsla(var(--accent-h),calc(var(--accent-s) * 0.3),92%,0.9) 100%)}
 body.light #bg.on{opacity:0.28}
-body.light .ll:hover{background:rgba(72,58,32,0.05)}
+body.light .ll:hover{background:rgba(52,50,46,0.05)}
 body.light .ll.active{text-shadow:none}

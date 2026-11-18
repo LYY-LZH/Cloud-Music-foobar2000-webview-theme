@@ -968,13 +968,10 @@
       var target = state.currentPlaylistIndex >= 0 ? state.currentPlaylistIndex : undefined;
       var params = { paths: paths };
       if (target !== undefined) params.playlist = target;
-      CM.api('playlist.addPathsAsync', params).then(function(res) {
-        if (res && res.success !== false) {
-          CM.showToast('正在添加 ' + paths.length + ' 个项目', null, 'success');
-        } else {
-          CM.showToast('添加失败', (res && res.error) || '路径可能无效', 'error');
-        }
-      });
+      // 写操作走 apiOr：宿主拒 / 超时被 CM.api 吞成 null 后会误报成"路径可能无效"
+      CM.apiOr('playlist.addPathsAsync', params).then(function() {
+        CM.showToast('正在添加 ' + paths.length + ' 个项目', null, 'success');
+      }, function(e) { CM.failToast(e, '添加失败'); });
     });
   };
 
@@ -1098,26 +1095,45 @@
           CM.toggleQueue();
           break;
         case 'Escape':
-          // 优先级链：一次 Esc 只关最上面一层（与指南一致：队列 → 菜单 →
-          // 标签编辑器 → 批量选择）。原先一次全关，会让 Esc 在标签编辑器
-          // 上顺带清掉派生它的批量多选；队列拖拽的取消在 ui-queue 的
-          // 捕获监听里处理（stopPropagation），到不了这里
-          if (!els.ctxMenu.classList.contains('hidden')) { CM.hideCtxMenu(); break; }
+          // 优先级链：一次 Esc 只关最上面一层（队列 → 菜单 → 标签编辑器 →
+          // 批量选择）。原先一次全关，会让 Esc 在标签编辑器上顺带清掉派生它的
+          // 批量多选；队列拖拽的取消在 ui-queue 的捕获监听里处理
+          //（stopPropagation），到不了这里。
+          // 每消费一层就 stopImmediatePropagation：本监听之后注册的 document 级
+          // Esc 监听（如沉浸页的关闭监听）不能把同一次 Esc 再消费一遍 —— 否则
+          // 沉浸页内开右键菜单时，一次 Esc 连菜单带沉浸页一起关掉
+          if (!els.ctxMenu.classList.contains('hidden')) {
+            CM.hideCtxMenu();
+            e.stopImmediatePropagation();
+            break;
+          }
           var escTeo = CM.$('tagEditorOverlay');
-          if (escTeo && escTeo.classList.contains('open')) { CM.hideTagEditor(); break; }
+          if (escTeo && escTeo.classList.contains('open')) {
+            CM.hideTagEditor();
+            e.stopImmediatePropagation();
+            break;
+          }
           // 沉浸页盖在底栏/抽屉之上（z-index 200）：它开着时 Esc 只关沉浸页
           //（bindNpOverlay 的独立监听负责关），垫在底下的队列抽屉/批量选择留给
-          // 下一次 —— 原先两个 document 级监听互不通气，一次 Esc 会连关两层
+          // 下一次 —— 两个 document 级监听必须只让最上层的那个动作
           if (state.npOpen) break;
-          if (state.queueOpen) { CM.toggleQueue(false); break; }
+          if (state.queueOpen) {
+            CM.toggleQueue(false);
+            e.stopImmediatePropagation();
+            break;
+          }
           if (els.morePopover.classList.contains('open') ||
               (els.rgPopover && els.rgPopover.classList.contains('open'))) {
             els.morePopover.classList.remove('open');
             if (els.rgPopover) els.rgPopover.classList.remove('open');
+            e.stopImmediatePropagation();
             break;
           }
           // 清除批量选择
-          if (state.batchSelected.size > 0) CM.clearBatchSelection();
+          if (state.batchSelected.size > 0) {
+            CM.clearBatchSelection();
+            e.stopImmediatePropagation();
+          }
           break;
       }
     });
@@ -1224,9 +1240,14 @@
     // 沉浸式进度条
     CM.bindSeekBar(els.npSeekBar, els.npTimeCurrent, '--np-seek-pct', 'npSeeking', CM.updateNpSeekUI);
 
-    // ESC 关闭沉浸式
+    // ESC 关闭沉浸式。initKeyboard 的 Esc 优先级链先于本监听注册、消费后会
+    // stopImmediatePropagation —— 这里的守卫是第二道保险（沉浸页内开着右键
+    // 菜单 / 标签编辑器时，一次 Esc 只关最上层，不许连沉浸页一起关）
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && state.npOpen) {
+        if (!els.ctxMenu.classList.contains('hidden')) return;
+        var teo = CM.$('tagEditorOverlay');
+        if (teo && teo.classList.contains('open')) return;
         CM.toggleNpOverlay(false);
       }
     });

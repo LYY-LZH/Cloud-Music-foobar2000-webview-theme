@@ -20,10 +20,10 @@ window.addEventListener('unhandledrejection', function (e) {
 });
 </script>
 <link rel="stylesheet" href="css/variables.css?v=31">
-<link rel="stylesheet" href="css/layout.css?v=35">
-<link rel="stylesheet" href="css/components.css?v=49">
+<link rel="stylesheet" href="css/layout.css?v=36">
+<link rel="stylesheet" href="css/components.css?v=52">
 <link rel="stylesheet" href="css/utilities.css?v=32">
-<link rel="stylesheet" href="css/light.css?v=8">
+<link rel="stylesheet" href="css/light.css?v=18">
 </head>
 <body>
 <!-- 装饰图形 sprite：命运石之门齿轮（iconfont 路径），全站 <use> 引用，避免重复贴路径。
@@ -65,43 +65,69 @@ window.addEventListener('unhandledrejection', function (e) {
       </symbol>
       <!-- 明亮模式（国风水墨）专用符号：dark 不引用即不渲染；吃 currentColor（light.css 的 .deco color 给出"淡彩墨"） -->
       <symbol id="sym-ink-mount" viewBox="0 0 900 300">
-        <!-- 手写感的峰群：不用等距折线（模板味），也不用正圆弧（幼稚）——
-             每段轮廓单独写的复合曲线，凹凸交替、峰顶带一点"迟疑"的歪头，
-             峰群断续出没于雾（386–468 之间整段留白），近坡在前、主峰在后。
-             山体一律向下渐隐化入纸面，另以两三笔淡皴提山面的笔触。 -->
+        <!-- 四层全宽连续剪影（近浓远淡、层叠成山），层间以"云带"断白 —— 山水画的
+             留白靠云雾隔断，不靠几何空洞：旧版几组孤峰各带竖向硬边，看起来是
+             断开的几坨（视觉上就是"明显的断层"）。每层都是 M0,…穿越到 900 的
+             完整山脊线，任何 x 处都有墨色；层与层重叠区自然加深（积墨）。
+             山脊全部是手写复合曲线：凹凸交替、控制点不对称、峰顶带一点歪头。
+             山体向下渐隐化入纸面；两三笔淡皴提山面，几粒苔点收坡脚。 -->
         <defs>
-          <linearGradient id="inkFar" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="currentColor" stop-opacity="0.15"/>
-            <stop offset="0.65" stop-color="currentColor" stop-opacity="0"/>
+          <linearGradient id="inkL1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.08"/>
+            <stop offset="0.55" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
-          <linearGradient id="inkPeakB" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="currentColor" stop-opacity="0.34"/>
-            <stop offset="0.55" stop-color="currentColor" stop-opacity="0.08"/>
-            <stop offset="0.85" stop-color="currentColor" stop-opacity="0"/>
+          <linearGradient id="inkL2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.17"/>
+            <stop offset="0.5" stop-color="currentColor" stop-opacity="0.05"/>
+            <stop offset="0.8" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
-          <linearGradient id="inkPeakA" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="currentColor" stop-opacity="0.42"/>
-            <stop offset="0.55" stop-color="currentColor" stop-opacity="0.10"/>
-            <stop offset="0.85" stop-color="currentColor" stop-opacity="0"/>
+          <linearGradient id="inkL3" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.30"/>
+            <stop offset="0.5" stop-color="currentColor" stop-opacity="0.09"/>
+            <stop offset="0.82" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
-          <linearGradient id="inkHill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="currentColor" stop-opacity="0.50"/>
-            <stop offset="0.5" stop-color="currentColor" stop-opacity="0.12"/>
-            <stop offset="0.78" stop-color="currentColor" stop-opacity="0"/>
+          <linearGradient id="inkL4" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="currentColor" stop-opacity="0.30"/>
+            <stop offset="0.45" stop-color="currentColor" stop-opacity="0.11"/>
+            <stop offset="0.75" stop-color="currentColor" stop-opacity="0"/>
           </linearGradient>
+          <!-- 云带的软边（mask 里黑色 = 遮蔽，上下羽化 → 断白是虚的，不是空洞）。
+               云只断远山（云断远山：远山淡、云可掩；近山浓、云掩不得）——
+               主峰与近坡在 mask 之外，从云里完整地立起来 -->
+          <linearGradient id="inkMistFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#000" stop-opacity="0"/>
+            <stop offset="0.4" stop-color="#000" stop-opacity="0.55"/>
+            <stop offset="0.6" stop-color="#000" stop-opacity="0.55"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0"/>
+          </linearGradient>
+          <mask id="inkMist">
+            <rect x="-10" y="-10" width="920" height="320" fill="#fff"/>
+            <!-- 主云带：横贯，断远岭腰部 -->
+            <rect x="-60" y="150" width="980" height="40" fill="url(#inkMistFade)"/>
+            <!-- 副云带：右偏高处，再断一次远岭 -->
+            <rect x="480" y="104" width="480" height="30" fill="url(#inkMistFade)"/>
+          </mask>
         </defs>
-        <!-- 远岫：平缓连绵，垫在最底 -->
-        <path fill="url(#inkFar)" d="M0,178 C55,172 105,160 158,152 C204,145 240,150 275,143 C310,136 342,127 385,129 C432,131 462,145 512,147 C562,149 604,137 655,139 C715,141 768,155 818,151 C856,148 880,141 900,145 L900,300 L0,300 Z"/>
-        <!-- 右主峰：峰顶在 684,58，起笔与收笔都藏进雾里 -->
-        <path fill="url(#inkPeakB)" d="M468,208 C500,202 530,193 554,179 C576,167 594,152 612,132 C626,116 638,96 652,78 C663,63 673,53 684,58 C695,63 702,78 712,94 C724,112 740,125 758,136 C778,148 800,157 822,163 C846,170 872,174 900,177 L900,300 L468,300 Z"/>
-        <!-- 左峰：较近较浓，峰顶 186,108 略歪头 -->
-        <path fill="url(#inkPeakA)" d="M0,198 C28,193 54,187 78,174 C98,163 114,152 130,140 C142,131 152,122 160,115 C168,108 175,104 182,108 C189,112 195,122 204,133 C216,148 232,160 250,169 C270,178 292,183 316,187 C340,191 364,193 386,195 L386,300 L0,300 Z"/>
-        <!-- 近坡：最浓最低，压在主峰坡脚前 -->
-        <path fill="url(#inkHill)" d="M428,236 C452,231 478,223 500,210 C516,201 528,193 538,185 C546,179 552,177 558,181 C564,185 570,195 580,203 C594,214 612,221 632,225 C654,229 676,231 698,232 L698,300 L428,300 Z"/>
-        <!-- 两三笔淡皴：山面的笔触暗示（手绘的痕迹，多了就假） -->
-        <path fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.16" d="M672,86 C664,104 653,119 638,131"/>
-        <path fill="none" stroke="currentColor" stroke-width="1" opacity="0.12" d="M688,98 C682,114 671,130 656,142"/>
-        <path fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.13" d="M170,120 C162,132 151,143 138,152"/>
+        <g mask="url(#inkMist)">
+          <!-- 远岭：最淡最缓，一整条连绵（无尖峰，远山皆缓）；云可掩 -->
+          <path fill="url(#inkL1)" d="M0,148 C50,140 110,134 180,134 C250,134 310,146 380,156 C460,167 540,170 620,168 C700,166 780,158 840,158 C860,158 884,162 900,164 L900,300 L0,300 Z"/>
+          <!-- 中景：两段缓峰，云在这里断它 -->
+          <path fill="url(#inkL2)" d="M0,214 C60,208 120,198 190,182 C250,170 310,164 380,170 C450,176 520,184 600,186 C680,188 740,180 800,172 C840,167 876,166 900,168 L900,300 L0,300 Z"/>
+        </g>
+        <!-- 主景：主峰收窄出肩（左侧肩峰分明、右坡缓落再起一个小脊），
+             峰顶压在带内下半 —— 远山一抹，不许压住内容；云掩不得 -->
+        <path fill="url(#inkL3)" d="M0,240 C60,236 120,228 180,216 C210,210 235,214 260,222 C300,235 330,225 365,200 C400,176 430,124 465,112 C485,105 505,108 530,120 C565,136 600,158 640,168 C660,173 675,170 690,164 C710,156 730,168 760,190 C790,210 840,218 900,220 L900,300 L0,300 Z"/>
+        <!-- 近坡：最浓最低，贴底连绵 -->
+        <path fill="url(#inkL4)" d="M0,268 C80,264 160,258 240,254 C320,250 400,248 480,250 C560,252 640,256 720,258 C800,260 860,262 900,262 L900,300 L0,300 Z"/>
+        <!-- 两三笔淡皴：主峰坡面的笔触（手绘的痕迹，多了就假） -->
+        <path fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.16" d="M452,132 C444,152 434,168 420,180"/>
+        <path fill="none" stroke="currentColor" stroke-width="1" opacity="0.12" d="M482,120 C476,142 468,160 456,174"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.13" d="M282,206 C274,216 266,224 256,230"/>
+        <!-- 苔点：坡脚收笔（三两粒即可，多了就脏） -->
+        <ellipse cx="620" cy="272" rx="5" ry="3.2" fill="currentColor" opacity="0.16"/>
+        <ellipse cx="644" cy="278" rx="3.4" ry="2.3" fill="currentColor" opacity="0.13"/>
+        <ellipse cx="180" cy="252" rx="4.2" ry="2.8" fill="currentColor" opacity="0.14"/>
+        <ellipse cx="204" cy="258" rx="2.8" ry="2" fill="currentColor" opacity="0.11"/>
       </symbol>
       <symbol id="sym-ink-ripple" viewBox="0 0 200 200">
         <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="2" opacity="0.16"/>
@@ -204,6 +230,20 @@ window.addEventListener('unhandledrejection', function (e) {
       <svg class="deco-item d-gear2" viewBox="0 0 1024 1024"><use href="#sym-gear-b"/></svg>
       <!-- 明亮模式（国风水墨）：远山替换齿轮（尖峰剪影三条，见 #sym-ink-mount） -->
       <svg class="deco-ink di-mount" viewBox="0 0 900 340" preserveAspectRatio="none"><use href="#sym-ink-mount"/></svg>
+      <!-- 远空飞鸟：三两笔淡墨（远小近大、错落上行），落在两峰之间的留白里。
+           每只左右翅深浅不一、收笔微扬 —— 对称的"鸥"形会像贴纸，歪一点才有笔意 -->
+      <svg class="deco-ink di-birds" viewBox="0 0 130 70" aria-hidden="true">
+        <path d="M5,44 Q15,29 26,39 Q35,32 47,35" stroke-width="2.2" opacity="0.5"/>
+        <path d="M60,26 Q69,15 78,22 Q85,17 94,20" stroke-width="1.8" opacity="0.36"/>
+        <path d="M94,8 Q101,1 107,5 Q112,2 118,4" stroke-width="1.4" opacity="0.26"/>
+      </svg>
+      <!-- 落款：横题「山水有清音」（左思《招隐》：非必丝与竹，山水有清音）+「听」闲章；
+           落在 hero 与卡阵之间的露空带（竖排会被发现页 hero 盖住，横款各页至少透纱底）；
+           播放时印提神、暂停即静（与涟漪同一套 play-state 语言） -->
+      <div class="deco-ink di-inscription" aria-hidden="true">
+        <span class="di-inscription-text">山水有清音</span>
+        <span class="di-inscription-seal">听</span>
+      </div>
     </div>
     <div class="main-tabs" id="mainTabs">
       <div class="main-tab active" data-tab="discover">推荐</div>
@@ -221,7 +261,7 @@ window.addEventListener('unhandledrejection', function (e) {
         <div class="discover-wrap">
           <div class="dc-hero">
           <span class="hero-seal" aria-hidden="true">乐</span>
-<div class="hero-wave-bg"><img src="static/img/hero-wave.svg?v=2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0.6;pointer-events:none;" /></div>
+<div class="hero-wave-bg"><img src="static/img/hero-wave.svg?v=2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;" /></div>
             <div class="dc-hero-date" id="heroDate"></div>
             <div class="dc-hero-title" id="heroTitle">每日推荐</div>
             <div class="dc-hero-sub" id="heroSub">根据你的媒体库，为你随机挑选 30 首歌曲</div>
@@ -955,32 +995,32 @@ window.addEventListener('unhandledrejection', function (e) {
 -->
 <script src="sdk/bridge.global.js?v=2000"></script>
 <!-- CloudMusic Theme v3.1.0 -->
-<script src="js/core.js?v=325"></script>
+<script src="js/core.js?v=326"></script>
 <script src="js/lyric-core.js?v=305"></script>
-<script src="js/playback-model.js?v=17"></script>
-<script src="js/ui.js?v=316"></script>
-<script src="js/ui-lyrics.js?v=322"></script>
-<script src="js/ui-playlist.js?v=323"></script>
-<script src="js/ui-discover.js?v=305"></script>
+<script src="js/playback-model.js?v=18"></script>
+<script src="js/ui.js?v=317"></script>
+<script src="js/ui-lyrics.js?v=324"></script>
+<script src="js/ui-playlist.js?v=325"></script>
+<script src="js/ui-discover.js?v=308"></script>
 <script src="js/ui-library.js?v=321"></script>
 <script src="js/ui-queue.js?v=312"></script>
-<script src="js/ui-nowplaying.js?v=314"></script>
+<script src="js/ui-nowplaying.js?v=315"></script>
 <script src="js/ui-tags.js?v=306"></script>
 <script src="js/audio-viz.js?v=308"></script>
-<script src="js/controls.js?v=330"></script>
+<script src="js/controls.js?v=332"></script>
 <script src="js/online-common.js?v=309"></script>
-<script src="js/qqmusic-core.js?v=310"></script>
+<script src="js/qqmusic-core.js?v=311"></script>
 <script src="js/qq-playlist-export.js?v=304"></script>
-<script src="js/ui-qqmusic.js?v=308"></script>
-<script src="js/netease-core.js?v=316"></script>
+<script src="js/ui-qqmusic.js?v=309"></script>
+<script src="js/netease-core.js?v=317"></script>
 <script src="js/ui-netease.js?v=315"></script>
-<script src="js/bilibili-core.js?v=7"></script>
+<script src="js/bilibili-core.js?v=9"></script>
 <script src="js/ui-bilibili.js?v=6"></script>
 <script src="js/lyrics-sources.js?v=2"></script>
 <script src="js/lyrics-resolver.js?v=308"></script>
 <script src="js/artwork-resolver.js?v=305"></script>
 <script src="js/tray.js?v=6"></script>
-<script src="js/ui-settings.js?v=15"></script>
-<script src="js/app.js?v=322"></script>
+<script src="js/ui-settings.js?v=16"></script>
+<script src="js/app.js?v=324"></script>
 </body>
 </html>

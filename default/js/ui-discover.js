@@ -59,20 +59,56 @@
     });
   };
 
+  /* 随机推荐默认折叠到前 10 行（30 行全铺把发现页拖得过长）；
+     折叠只是 display:none —— 行的 data-i 与 _cmTracks 上下文仍是完整 30 首，
+     双击可见行照常按整批切上下文。展开态只在页面运行期内保持（不落盘），换一批/重画后不变。 */
+  CM.DAILY_PREVIEW_COUNT = 10;
+
   CM.renderDiscoverRandom = function() {
     els.discoverRandom.innerHTML = CM.loadingHTML();
-    CM.api('library.getRandomTracks', { count: 10 }).then(function(r) {
+    CM.api('library.getRandomTracks', { count: 30 }).then(function(r) {
       var random = CM.respTracks(r);
-      CM.renderTrackRows(els.discoverRandom, random, '媒体库为空', 0, { tracks: random, title: '随机曲目' });
+      // 每日推荐的「播放全部」播的就是这里展示的这批 —— 抽样只发生在区块渲染时
+      // （换一批/库就绪重画），hero 点击时取当前批次。旧实现 hero 自己另抽 30 首，
+      // 播的与看到的无关，"播放全部"名不副实
+      state.dailyTracks = random;
+      if (random.length && els.heroSub) {
+        els.heroSub.textContent = '根据你的媒体库，为你随机挑选 ' + random.length + ' 首歌曲';
+      }
+      CM.renderTrackRows(els.discoverRandom, random, '媒体库为空', 0, { tracks: random, title: '随机推荐' });
+      var overflow = random.length > CM.DAILY_PREVIEW_COUNT;
+      els.discoverRandom.classList.toggle('collapsed', overflow && !state.dailyExpanded);
+      if (overflow) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'daily-toggle';
+        btn.textContent = state.dailyExpanded ? '收起' : ('展开全部 ' + random.length + ' 首');
+        btn.addEventListener('click', function() {
+          state.dailyExpanded = !state.dailyExpanded;
+          var collapsed = !state.dailyExpanded;
+          els.discoverRandom.classList.toggle('collapsed', collapsed);
+          btn.textContent = collapsed ? ('展开全部 ' + random.length + ' 首') : '收起';
+        });
+        els.discoverRandom.appendChild(btn);
+      }
     });
   };
 
-  // 每日推荐：随机 30 首，原子替换播放列表并播放
+  // 每日推荐：播放「随机推荐」区里展示的这批（所见即所播）。
+  // 区块还没画出来（极端：启动直点/加载失败）才兜底现抽一批
   CM.playDaily = function() {
+    var tracks = state.dailyTracks;
+    if (tracks && tracks.length) {
+      CM.playAllTracks(tracks, '每日推荐', function(ok) {
+        if (ok) CM.showToast('每日推荐', '已加载 ' + tracks.length + ' 首并开始播放', 'success');
+      });
+      return;
+    }
     var resetBtn = CM.setBtnLoading(els.btnPlayDaily, '加载中...');
     CM.api('library.getRandomTracks', { count: 30 }).then(function(r) {
-      var tracks = CM.respTracks(r);
+      tracks = CM.respTracks(r);
       if (!tracks.length) { CM.showToast('媒体库为空', '请先在 foobar2000 中配置媒体库', 'error'); resetBtn(); return; }
+      state.dailyTracks = tracks;
       CM.playAllTracks(tracks, '每日推荐', function(ok) {
         resetBtn();
         if (ok) CM.showToast('每日推荐', '已加载 ' + tracks.length + ' 首并开始播放', 'success');

@@ -309,7 +309,16 @@
       if (un) un();
       if (alive) return;
       delete _popupWindows[id];
-      CM.api('window.closePopup', { windowId: id }).then(function() {
+      /* 关掉死窗只能由主窗口侧发（窗口 API 只作用于调用方窗口）。优先定向
+         window.closePopup({windowId}) —— 目标明确，不会波及宿主里其它面板开的
+         小窗；失败（老宿主没有这个方法 / id 已被注销）再退 window.closeAllPopups
+         （无参数、全局关全部 —— 主题自己只保留一个小窗，代价可接受）。
+         **无论关没关掉都要重开**：死窗已经无响应，留着只会让宿主的 8 个弹窗
+         名额被一次次耗尽。 */
+      CM.api('window.closePopup', { windowId: id }).then(function(r) {
+        if (r && r.success !== false) return null;
+        return CM.api('window.closeAllPopups');
+      }).then(function() {
         createPopupWindow(m);
         CM.showToast('小窗无响应，已重开', '上一个窗口的画面已经卡死', 'error');
       });
@@ -671,7 +680,10 @@
         { label: '歌词窗（竖版）', action: function() { CM.openPopupWindow('lyrics'); } }
       ] },
       { divider: true },
-      { label: '打开所在文件夹', disabled: !canOpenFolder, action: function() { CM.api('shell.showInExplorer', { path: path }); } });
+      { label: '打开所在文件夹', disabled: !canOpenFolder, action: function() {
+        // 写操作走 apiOr：文件被移动/删除后点了没反应不如说清原因
+        CM.apiOr('shell.showInExplorer', { path: path }).then(null, function(e) { CM.failToast(e, '无法打开所在文件夹'); });
+      } });
     CM.showCtxMenu(x, y, items);
   };
 

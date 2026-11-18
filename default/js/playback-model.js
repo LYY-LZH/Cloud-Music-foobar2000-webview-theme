@@ -302,6 +302,7 @@
   var FRESH_MARGIN = 3 * 60 * 1000;                 // 到期前 3 分钟就当作已过期
   var FRESH_WINDOW = { qq: 100 * 60 * 1000, netease: 30 * 60 * 1000 };
   var FRESH_CACHE_MS = 120 * 1000;                  // 刚解析出的结果复用 2 分钟
+  var FRESH_CACHE_MAX = 60;                          // 上限（每条是两段长签名 URL，只增不减会积沙成塔）
   var _freshCache = Object.create(null);            // 原路径 → {url, at}
   var _freshPending = Object.create(null);          // 原路径 → Promise（并发去重）
 
@@ -395,6 +396,12 @@
     var p = job.then(function(url) {
       if (!url || typeof url !== 'string') {
         return { path: '', error: '重新解析没有拿到可用直链（可能已下架）' };
+      }
+      // 淘汰只发生在写入时：按签发时间挤掉最旧的，命中判断仍只看 2 分钟新鲜度
+      var fk = Object.keys(_freshCache);
+      if (fk.length >= FRESH_CACHE_MAX) {
+        fk.sort(function(a, b) { return _freshCache[a].at - _freshCache[b].at; });
+        for (var fi = 0; fi < fk.length - FRESH_CACHE_MAX + 1; fi++) delete _freshCache[fk[fi]];
       }
       _freshCache[path] = { url: url, at: Date.now() };
       return { path: url, refreshed: url !== path };

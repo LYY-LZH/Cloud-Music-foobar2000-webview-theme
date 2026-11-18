@@ -1126,7 +1126,7 @@
 
   function playlist(idOrLink) {
     var id = parsePlaylistId(idOrLink);
-    if (!id) return Promise.resolve({ ok: false, error: '看不是歌单 ID 或链接' });
+    if (!id) return Promise.resolve({ ok: false, error: '不是歌单 ID 或链接' });
     return getJson('/api/v6/playlist/detail?id=' + id + '&n=1000&s=8', { ms: 20000, tag: 'playlist' })
       .then(function (j) {
         if (j.code === 406) { _limitedUntil = Date.now() + LIMIT_COOLDOWN; return { ok: false, error: rateLimitErr().message }; }

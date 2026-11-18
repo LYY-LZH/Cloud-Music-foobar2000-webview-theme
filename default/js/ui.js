@@ -395,7 +395,9 @@
     _tabMainTabs.forEach(function(el) { el.classList.toggle('active', el.dataset.tab === tab); });
     _tabContents.forEach(function(el) { el.classList.toggle('active', el.id === TAB_IDS[tab]); });
     if (tab === 'playlist') {
-      if (state.currentPlaylistIndex >= 0) CM.renderPlaylistView(state.currentPlaylistIndex);
+      // cachedOk：是否走缓存快路径由 renderPlaylistView 里的 _plViewDirty 统一裁定
+      //（playlist:* 事件置脏 → 整单重拉；干净 → 只重画表格，三千首不再每次进页重拉）
+      if (state.currentPlaylistIndex >= 0) CM.renderPlaylistView(state.currentPlaylistIndex, { cachedOk: true });
       // 一张歌单都没有（缓存已加载）：给引导空态，而不是留一块空白。
       // 启动早期歌单缓存还没回来（不是数组），这里不渲染 —— boot 的恢复链收尾时会补
       else if (Array.isArray(CM.playlists) && !CM.playlists.length && CM.renderPlaylistEmptyState) CM.renderPlaylistEmptyState();

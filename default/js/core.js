@@ -892,8 +892,11 @@
   };
 
   CM.escHtml = function(s) {
+    // 单引号也转义：当前所有调用点都用双引号属性包裹（无实际风险），加固的是
+    // 将来新增的单引号属性拼接点 —— 多转义一个实体不会破坏任何现有渲染
     return s == null ? '' : String(s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   };
 
   CM.debounce = function(fn, ms) {

@@ -217,6 +217,8 @@ body:has(.np-overlay.open) .deco-item{animation-play-state:paused}
   padding:0 4px;margin:0 12px;height:46px;display:flex;align-items:center;
   cursor:pointer;color:var(--text-3);font-size:13.5px;position:relative;
   transition:color var(--t-fast);font-weight:500;letter-spacing:0.01em;
+  /* 右栏展开（-320px）或窄窗口时，标签文字不许折行 —— 折行会顶出两行高的标签栏 */
+  white-space:nowrap;
 }
 .main-tab:hover{color:var(--text)}
 .main-tab.active{color:var(--text);font-weight:700}
