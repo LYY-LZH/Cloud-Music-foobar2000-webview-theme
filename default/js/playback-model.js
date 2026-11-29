@@ -156,8 +156,14 @@
         // autoPlay:false 先落盘 → 读回上下文建立「路径 → 真实行号」映射 →
         // playTrack 点击那一行。"播哪首"只有读回这一份权威；映射缓存进
         // _ctxSynced 给快路径免读回复用。宿主将来若恢复保序，读回结果不变，写法仍对。
+        //
+        // stopFirst:false 而非 true：true 会"先停播→清空→再写"，正播着歌时
+        // 有一次可感知的停顿（实测 496 首：stopFirst:true 冷启 1439ms vs false 399ms）。
+        // false 仍是**完全替换**（实测 496→3→496 无累加），且不会打断当前播放 ——
+        // 紧随其后的 playTrack 会把播放位置指针正确校正到目标行（实测 index 200 校正后
+        // 顺序模式 next 精确 +1、随机模式按随机走），所以衔接语义不变。
         CM.api('playlist.replaceAllAndPlay', {
-          playlist: idx, paths: paths, playIndex: startIndex, autoPlay: false, stopFirst: true
+          playlist: idx, paths: paths, playIndex: startIndex, autoPlay: false, stopFirst: false
         }).then(function(r) {
           if (r && r.success === false) { finish(false, r); return; }
           readContextRowMap(idx).then(function(rowOf) {
