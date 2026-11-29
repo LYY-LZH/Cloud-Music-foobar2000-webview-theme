@@ -475,7 +475,7 @@
     });
     if (fb.sharedState && typeof fb.sharedState.get === 'function') {
       // 回包契约（2.2.0 文档 + 实机 CDP 双证）：键命中时字段是 **exists**（无 found）。
-      // SDK JSDoc 写的 found 与实机不符 —— 第二十七轮照它把这里改成 r.found，
+      // SDK JSDoc 写的 found 与实机不符 —— 早期照它写过 r.found，
       // 结果一次同步从未生效过；两个名字都认，跨宿主版本兜住
       fb.sharedState.get('cm:trayNative').then(function (r) {
         var present = r && (r.found !== undefined ? r.found : r.exists);

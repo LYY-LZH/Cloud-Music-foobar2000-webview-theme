@@ -174,7 +174,7 @@
   <h1>CloudMusic 主题功能指南</h1>
   <p>一份覆盖全部功能的操作手册 — 从基础播放到标签编辑，帮助你充分利用 CloudMusic 主题的每一项能力。</p>
   <div class="hero-meta">
-    <div class="hero-meta-item">版本 <b>v3.1.0</b></div>
+    <div class="hero-meta-item">版本 <b>v3.2.0</b></div>
     <div class="hero-meta-item">作者 <b>灵芝含</b></div>
     <div class="hero-meta-item">SDK <b>foo_ui_webview2 2.0.0</b></div>
   </div>
@@ -221,31 +221,23 @@
       <svg viewBox="0 0 24 24"><path d="M3 3v4h2V5h2V3Z"/><path d="M7 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H3v-2"/><path d="M3 9v8"/><path d="M13 8h4"/><path d="M13 12h4"/><path d="M13 16h2"/><path d="M6 17l2 2 3-4"/></svg>
     </div>
     <div>
-      <div class="section-title">更新日志 · v3.1.0</div>
-      <div class="section-desc">适配 foo_ui_webview2 2.2.0 · 播放统计 · 全局热键 · 最常播放 · 复制 ▸ —— 这里只列要点</div>
+      <div class="section-title">更新日志 · v3.2.0</div>
+      <div class="section-desc">全新明亮模式（国风水墨）· 每日推荐所见即所播 · 播放上下文切换提速 —— 这里只列要点</div>
     </div>
   </div>
   <div class="section-body">
-    <strong>v3.1.0 做了什么</strong>
+    <strong>v3.2.0 做了什么</strong>
     <ul>
-      <li><strong>适配插件 2.2.0</strong>：<code>replaceAllAndPlay</code> 保序恢复；页面保留键（Ctrl+←→ / Alt+↑↓ 不被 foobar 自己的快捷键抢占）；媒体库自动更新恢复常驻订阅。</li>
-      <li><strong>「最常播放」Top 10</strong>：媒体库概览按播放次数排榜（需 foo_playcount），旁边一行总播放 / 已播 / 未播 / 平均评分。</li>
-      <li><strong>右键「播放统计」</strong>：播放次数 / 首播 / 末播 / 入库时间，一眼看清。</li>
-      <li><strong>右键「复制 ▸」</strong>：曲目信息 / 文件路径 / <strong>文件本体</strong>（复制后资源管理器直接 Ctrl+V）；多选整批。</li>
-      <li><strong>复制为表格（富文本）</strong>：粘进 Word / 邮件是排好的表格，纯文本目标自动退回普通行。</li>
-      <li><strong>自动歌单「查看自动列表条件」</strong>：查询条件 / 排序 / 保持排序，点击即复制。</li>
-      <li><strong>全局热键</strong>：录制 Ctrl/Alt 组合（播放/暂停 · 上一首 · 下一首 · 停止），窗口未聚焦也生效；失败会说明是按键不合法还是被占用。</li>
-      <li><strong>窗口材质</strong>：Mica / 亚克力（Win11）；「游标跟随播放 / 播放跟随光标」接入 foobar 原生开关（互斥保护）。</li>
-      <li><strong>搜索联想</strong>：按 艺人 / 专辑 / 流派 提示高频值，点选直接搜。</li>
-      <li><strong>艺人专辑网格</strong>：艺人页按专辑展示封面与曲目数。</li>
-      <li><strong>细节三连</strong>：队列行显示来源歌单、播放历史「已播」徽标、沉浸页专辑河流（Coverflow）；DSP 预设切换与自动歌单原生编辑器入口。</li>
-      <li><strong>「双击播错歌」全链修复</strong>：播放定位改为读回真实行号（宿主保序与否都正确）+ 视图按路径稳定排序 + 重绘避让交互；队列 / 歌单批量操作接入乐观锁；托盘左键走宿主原生显隐。</li>
-      <li><strong>歌单空态统一</strong>：没有歌单 / 空歌单 / 筛选零命中，三种空态图标 + 标题 + 副文案。</li>
-      <li><strong>媒体库增量同步</strong>：文件增删改只拉变化的那几首原地更新，不再整库重拉。</li>
+      <li><strong>全新「明亮模式」：国风水墨</strong>：宣纸底（陈纸 / 宣纸 / 净纸三级层次）+ 暖墨文字 + 朱砂强调色；主区底部四层连续水墨远山（云带断白、淡皴苔点）与「山水有清音」落款闲章、远空飞鸟；封面色退到淡彩晕染；侧栏涟漪；沉浸页保持深色。入口在底栏封面旁或设置页，删一行 <code>&lt;link&gt;</code> 即可回退。</li>
+      <li><strong>每日推荐「播放全部」所见即所播</strong>：播的正是下方「随机推荐」展示的那 30 首（原先按钮另抽一批，播的与看到的无关）；随机推荐默认折叠到前 10 行，可展开 / 收起且状态在换一批后保持。</li>
+      <li><strong>播放上下文切换提速约 3.6 倍</strong>：不再"先停播 → 清空 → 重启播放管线"，改为直接替换歌单内容。实测 496 首冷启 1439ms → 399ms，也不再打断正在播放的曲目。</li>
+      <li><strong>同一视图重复双击不再整单重写</strong>：修掉"歌单写入自身触发事件把缓存作废"的问题，三千首视图连点不再有秒级停顿。</li>
+      <li><strong>其它性能</strong>：切标签 / 清筛选走缓存快路径；标签写入后刷新表格保留多选；B 站映射整批落盘；在线直链缓存加 60 条上限。</li>
+      <li><strong>一批修复</strong>：材质模式播放按钮图标消失；小窗卡死恢复改为定向关闭；Esc 一次只关一层（不再连沉浸页一起关）；QQ 无 Cookie 导入后二次播放必失败；材质被拒时界面染花；写操作失败提示如实区分原因。</li>
     </ul>
     <p style="margin:14px 0 8px"><strong>历史版本</strong>（一行一条；完整说明见 <a href="../docs/changelog.md" style="color:var(--accent)">docs/changelog.html</a> —— 主题目录外的仓库文件，<strong>不随主题打包</strong>，打包版里没有它）</p>
     <ul>
-      <li><strong>v3.0.1</strong> · 在线直链时效（新鲜零请求）· 媒体库整库加载 · Bilibili 页（封面 / 下载）</li>
+      <li><strong>v3.1.0</strong> · 适配 2.2.0 · 播放统计 · 全局热键 · 最常播放 · 复制 ▸</li>
       <li><strong>v3.0.0</strong> · 适配 2.0.0 · 双轨制播放模型 · 设置与工具页 · 频谱五种 · 小窗与托盘</li>
       <li><strong>v2.5.4</strong> · 新增「网易云」页（第二个在线音源）</li>
       <li><strong>v2.5.3</strong> · QQ 音乐页内桥接（新架构）</li>
@@ -912,7 +904,7 @@
 
 <!-- Footer -->
 <div class="footer">
-  <p class="footer-author">CloudMusic 主题 v3.1.0 · 作者：灵芝含</p>
+  <p class="footer-author">CloudMusic 主题 v3.2.0 · 作者：灵芝含</p>
   <p>基于 foo_ui_webview2 SDK 2.0.0 · foobar2000 v2</p>
   <p>感谢使用，享受音乐</p>
 </div>
