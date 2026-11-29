@@ -8,7 +8,7 @@
 
 ## 图片展示
 
-### 明亮模式 · 国风水墨（v3.2.0 新增）
+### 明亮模式
 
 <table>
   <tr>
@@ -27,7 +27,6 @@
 
 <details open>
 <summary>展开查看深色模式截图</summary>
-
 <table>
   <tr>
     <td><img src="img/(1).png" alt="(1)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
@@ -50,7 +49,6 @@
     <td><img src="img/(12).png" alt="(12)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
   </tr>
 </table>
-
 </details>
 
 
