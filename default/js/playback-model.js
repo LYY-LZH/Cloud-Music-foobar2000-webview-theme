@@ -38,7 +38,12 @@
     return !!(row && row.name && CM.INTERNAL_PLAYLISTS[row.name]);
   };
   CM._ctxPlaylistIndex = -1;  // 最近一次解析到的上下文歌单索引
-  CM._ctxSynced = null;       // { sig } 最近一次同步的内容签名（同一视图重复播放时跳过重建）
+  CM._ctxSynced = null;       // { sig, idx, rowOf, total } 最近一次同步的内容签名（同一视图重复播放时跳过重建）
+  /* 上下文内容"可能"变了（playlist:* 事件，含我们自己写入触发的那批）。
+     不能直接作废 _ctxSynced —— 我们自己的 replaceAllAndPlay 就会发 itemsAdded /
+     activated，作废后快路径永远失效，每次双击都整单重写（三千首 = 秒级等待）。
+     改为置疑：下一次播放只读一行对总数（增删必然改总数），对得上就继续走快路径。 */
+  CM._ctxSuspect = false;
 
   // 找/建上下文歌单：guid 优先（改名/挪位后仍认得），其次同名，都没有则新建。
   CM.ensureContextPlaylist = function() {
@@ -161,7 +166,12 @@
             // null、或宿主静默跳过了这条路径）。退回 startIndex 就是"点这首播那首"的
             // 旧行为，宁可报错也不猜；此时映射不可信，_ctxSynced 不写
             if (row == null) { finish(false, { error: '上下文写入后读不回这一首，可能文件已被移除' }); return; }
-            CM._ctxSynced = { sig: sig, title: title || '', idx: idx, rowOf: rowOf };
+            CM._ctxSynced = { sig: sig, idx: idx, rowOf: rowOf };
+            /* 我们自己的写入会触发 playlist:* → refreshPlaylistUI 把 _ctxSuspect
+               置真（200ms 防抖，可能晚于这里）。所以这里清标记不够，还得给一个
+               短窗口让紧随其后的自我置疑不算数：窗口内的事件当作"自己的写入回声"。 */
+            CM._ctxSuspect = false;
+            CM._ctxEchoUntil = Date.now() + 1200;
             CM.api('playlist.playTrack', { playlist: idx, index: row }).then(
               function(r2) { finish(!(r2 && r2.success === false), r2); },
               function(e) { finish(false, { error: (e && e.message) || '宿主无响应' }); });
@@ -176,12 +186,25 @@
           var act = a && (a.index != null ? a.index : a.playlist);
           if (act === idx) {
             var row = CM._ctxSynced.rowOf[paths[startIndex]];
-            // 映射里查不到（上下文被外部改动而事件还没送到）：缓存不可信，
-            // 退回整体重建，由重建路径自己的守卫兜底
+            // 映射里查不到：缓存不可信，退回整体重建，由重建路径自己的守卫兜底
             if (row == null) { replaceAll(); return; }
-            CM.api('playlist.playTrack', { playlist: idx, index: row }).then(function(r) {
-              finish(!(r && r.success === false), r);
-            }, function(e) { finish(false, { error: (e && e.message) || '宿主无响应' }); });
+            // 有过 playlist:* 事件（含我们自己写入触发的）：映射可能已失效，但
+            // 不作废重写 —— 只读一行比对路径。getTracksAt 按 index 精确取，
+            // 对得上说明行号仍有效（事件来自别处 / 只是 activated 之类），
+            // 对不上或读失败才退回整单重建。任何情况都只多一次轻请求。
+            var verify = CM._ctxSuspect
+              ? CM.api('playlist.getTracksAt', { playlist: idx, rows: [row] }).then(function(vr) {
+                  var vt = vr && (vr.tracks || vr.items);
+                  return !!(vt && vt.length && CM.trackPath(vt[0]) === paths[startIndex]);
+                }, function() { return false; })
+              : Promise.resolve(true);
+            verify.then(function(ok) {
+              if (!ok) { CM._ctxSuspect = false; replaceAll(); return; }
+              CM._ctxSuspect = false;
+              CM.api('playlist.playTrack', { playlist: idx, index: row }).then(function(r) {
+                finish(!(r && r.success === false), r);
+              }, function(e) { finish(false, { error: (e && e.message) || '宿主无响应' }); });
+            });
           } else {
             replaceAll();
           }

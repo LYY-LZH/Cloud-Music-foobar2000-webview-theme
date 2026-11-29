@@ -233,9 +233,12 @@
 
     // 播放列表结构变化 → 刷新侧栏 + 当前列表视图
     var refreshPlaylistUI = CM.debounce(function() {
-      // 歌单结构可能被外部改动（宿主界面 / 其它窗口）：上下文"路径 → 行号"映射
-      // 随之行号失效，弃用快路径，下一次双击重新读回
-      if (CM._ctxSynced) CM._ctxSynced = null;
+      /* 歌单结构变了，上下文「路径 → 行号」映射**可能**失效 —— 但不能直接作废：
+         我们自己的 replaceAllAndPlay 就会发 itemsAdded / activated，作废后同一视图
+         连点第二首会整单重写（三千首 = 秒级等待，快路径形同虚设）。改为置疑，
+         由 playContextList 下次播放时读一行比对路径，对得上继续走快路径。
+         刚写完上下文的一小段时间内的置疑是"自己写入的回声"，直接忽略。 */
+      if (!(CM._ctxEchoUntil && Date.now() < CM._ctxEchoUntil)) CM._ctxSuspect = true;
       // 歌单视图缓存置脏：内容可能变了，下次进播放列表页整单重拉（renderPlaylistView
       // 的快路径只认干净缓存；本次若正停在播放列表页，下面的重拉会清掉它）
       CM._plViewDirty = true;
