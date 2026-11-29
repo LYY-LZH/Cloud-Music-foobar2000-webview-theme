@@ -8,6 +8,26 @@
 
 ## 图片展示
 
+### 明亮模式 · 国风水墨（v3.2.0 新增）
+
+<table>
+  <tr>
+    <td><img src="img/light-library.jpg" alt="明亮模式 · 媒体库" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/light-playlist.jpg" alt="明亮模式 · 播放列表" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+  </tr>
+  <tr>
+    <td><img src="img/light-lyrics.jpg" alt="明亮模式 · 侧栏歌词" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/light-discover.jpg" alt="明亮模式 · 发现页" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+  </tr>
+</table>
+
+> 宣纸三级层次 + 暖墨文字 + 朱砂强调色；主区底部四层水墨远山（云带断白、淡皴苔点）与「山水有清音」落款闲章、远空飞鸟。沉浸页在两种模式下都保持深色。
+
+### 深色模式
+
+<details open>
+<summary>展开查看深色模式截图</summary>
+
 <table>
   <tr>
     <td><img src="img/(1).png" alt="(1)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
@@ -31,10 +51,14 @@
   </tr>
 </table>
 
+</details>
+
+
 
 ## 核心特性
 
 - **现代化 Web 界面**: 采用简洁大气的设计风格，支持响应式布局，专为桌面端优化。
+- **明亮模式 · 国风水墨**（底栏封面旁或设置页切换）: 与深色完全分离的独立主题层 —— 宣纸三级层次（陈纸 / 宣纸 / 净纸）+ 暖墨四色文字 + 楷体大标题 + 朱砂印泥红强调色；主区底部四层连续水墨远山（近浓远淡、层间积墨，软边云带断白）+ 两三笔淡皴与坡脚苔点；「山水有清音」横题与「听」朱砂闲章（播放时印章提神）、远空三两笔淡墨飞鸟；封面色退到淡彩晕染只做牵丝；侧栏涟漪随低音呼吸。沉浸页在两种模式下都保持深色。**删掉 `css/light.css` 那一行 `<link>` 即可完全回退**。
 - **沉浸式黑胶体验**: 独特的 Vinyl 动画播放器，包含唱片旋转和唱针动画，还原真实听歌氛围。
 - **沉浸式 3D 歌词墙**: 全屏歌词可切换为“整块歌词贴在一面斜墙上”的 CSS 3D 透视效果，当前行从墙面微微鼓起，并带随封面主色调联动的柔光。开关在右上角、状态记忆、默认关闭。
 - **发现与探索**: 专属“发现”页面，展示推荐专辑、随机曲目和最近播放记录。
