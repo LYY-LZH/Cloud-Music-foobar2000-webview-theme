@@ -29,24 +29,24 @@
 <summary>展开查看深色模式截图</summary>
 <table>
   <tr>
-    <td><img src="img/(1).png" alt="(1)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(2).png" alt="(2)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(3).png" alt="(3)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(1).jpg" alt="(1)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(2).jpg" alt="(2)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(3).jpg" alt="(3)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
   </tr>
   <tr>
-    <td><img src="img/(4).png" alt="(4)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(5).png" alt="(5)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(6).png" alt="(6)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(4).jpg" alt="(4)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(5).jpg" alt="(5)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(6).jpg" alt="(6)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
   </tr>
   <tr>
-    <td><img src="img/(7).png" alt="(7)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(8).png" alt="(8)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(9).png" alt="(9)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(7).jpg" alt="(7)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(8).jpg" alt="(8)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(9).jpg" alt="(9)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
   </tr>
   <tr>
-    <td><img src="img/(10).png" alt="(10)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(11).png" alt="(11)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
-    <td><img src="img/(12).png" alt="(12)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(10).jpg" alt="(10)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(11).jpg" alt="(11)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
+    <td><img src="img/(12).jpg" alt="(12)" style="width:100%; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.15);"></td>
   </tr>
 </table>
 </details>
@@ -76,8 +76,8 @@
 
 ## 安装指南
 
-1.  **获取主题**: 将本项目（`foobar2000_web_theme`）下载或克隆到本地。![](/img/1.png)
-2.  **定位路径**: 确认包含 `index.html` 文件的目录绝对路径。![](/img/2.png)![](/img/3.png)![](/img/4.png)![](/img/5.png)![](/img/6.png)
+1.  **获取主题**: 将本项目（`foobar2000_web_theme`）下载或克隆到本地。![](/img/1.jpg)
+2.  **定位路径**: 确认包含 `index.html` 文件的目录绝对路径。![](/img/2.jpg)![](/img/3.jpg)![](/img/4.jpg)![](/img/5.jpg)![](/img/6.png)
 3.  **配置插件**:
     *   重新进入foobar设置页面![](/img/7.png)![](/img/8.png)![](/img/9.png)
     
